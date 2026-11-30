@@ -91,6 +91,9 @@ jobs:
           target: google_apis
           arch: x86_64
           disable-animations: true
+          # GitHub 运行器磁盘有限：默认约 7.4GB 的 userdata 会因差几十 MB 创建失败。
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -partition-size 2048
+          emulator-boot-timeout: 900
           script: ./gradlew --no-daemon :app:connectedDebugAndroidTest
 
       - name: Upload test reports on failure
