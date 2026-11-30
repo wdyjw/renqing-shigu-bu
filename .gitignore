@@ -1,0 +1,17 @@
+*.iml
+.gradle
+.kotlin
+/local.properties
+/.idea
+.DS_Store
+build/
+/captures
+/dist
+.externalNativeBuild
+.cxx
+local.properties
+
+# 签名与敏感信息
+*.jks
+*.keystore
+.env

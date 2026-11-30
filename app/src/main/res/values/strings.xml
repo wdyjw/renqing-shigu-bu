@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">人情世故簿</string>
+    <string name="notification_channel_reminders">事件提醒</string>
+    <string name="notification_channel_reminders_desc">办事日期的本地提醒</string>
+</resources>

@@ -1,0 +1,1848 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>人情世故簿 · 交互原型 v0.1</title>
+<style>
+/* ============ 设计令牌 ============ */
+:root{
+  --app-bg:#f7f4ef;
+  --surface:#fcfcfb;
+  --plane:#f9f9f7;
+  --ink:#0b0b0b;
+  --ink-2:#52514e;
+  --muted:#898781;
+  --hairline:rgba(11,11,11,.10);
+  --grid:#e1e0d9;
+  --axis:#c3c2b7;
+  --blue:#2a78d6;
+  --blue-ink:#1f5fa8;
+  --blue-tint:#eaf2fc;
+  --orange:#eb6834;
+  --orange-ink:#a8441c;
+  --orange-tint:#fdeee7;
+  --good:#006300;
+  --critical:#d03b3b;
+  --radius:16px;
+  --shadow:0 1px 2px rgba(11,11,11,.03);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{font-size:16px}
+body{
+  margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 18%,#f1ede6,#e3ded5 72%);
+  font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  color:var(--ink);
+}
+button,input{font-family:inherit}
+button{cursor:pointer}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ============ 手机外壳 ============ */
+.phone{
+  position:relative;width:390px;height:844px;flex:none;
+  background:var(--app-bg);border:10px solid #1d1c1a;border-radius:48px;
+  box-shadow:0 32px 80px rgba(20,18,15,.36),0 2px 0 rgba(255,255,255,.14) inset;
+  overflow:hidden;display:flex;flex-direction:column;
+}
+.statusbar{
+  flex:none;height:44px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;font-size:.78rem;font-weight:600;color:var(--ink);
+}
+.statusbar .icons{display:flex;align-items:center;gap:6px}
+.statusbar svg{display:block}
+.viewport{position:relative;flex:1;min-height:0;overflow:hidden}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;min-height:0}
+.screen.active{display:flex}
+.scroll{flex:1;min-height:0;overflow-y:auto;padding:0 16px 26px;overscroll-behavior:contain}
+
+/* ============ 通用头部 ============ */
+.screen-head{
+  flex:none;display:flex;align-items:center;gap:10px;
+  padding:8px 16px 12px;background:var(--app-bg);
+}
+.screen-head h1{font-size:1.35rem;line-height:1.2;margin:0;font-weight:750;letter-spacing:-.01em}
+.head-main{flex:1;min-width:0}
+.head-title{font-size:1.05rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.head-sub{font-size:.74rem;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.head-actions{margin-left:auto;display:flex;gap:6px}
+.icon-btn{
+  width:40px;height:40px;border-radius:50%;border:1px solid transparent;background:transparent;
+  display:grid;place-items:center;color:var(--ink);flex:none;
+}
+.icon-btn:hover{background:rgba(11,11,11,.05)}
+.icon-btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.icon-btn svg{width:21px;height:21px}
+
+/* ============ 卡片 / 文本 ============ */
+.card{
+  background:var(--surface);border:1px solid var(--hairline);border-radius:var(--radius);
+  padding:16px;margin-bottom:12px;box-shadow:var(--shadow);
+}
+.today-line{font-size:.78rem;color:var(--muted);padding:2px 2px 10px;letter-spacing:.02em}
+.section-title{font-size:.8rem;font-weight:700;color:var(--ink-2);margin:18px 2px 8px}
+.hint{font-size:.72rem;color:var(--muted);margin-top:10px;line-height:1.5}
+.privacy-note{font-size:.72rem;color:var(--muted);line-height:1.6;padding:2px 4px 24px}
+.empty{padding:26px 12px;text-align:center}
+.empty-title{font-size:.95rem;font-weight:600;color:var(--ink-2)}
+.empty-sub{font-size:.78rem;color:var(--muted);margin-top:5px}
+
+/* ============ 按钮 ============ */
+.btn{
+  border:0;border-radius:12px;padding:12px 16px;min-height:46px;
+  font-size:.95rem;font-weight:650;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.btn-primary{background:#2b2a27;color:#fff}
+.btn-primary:disabled{opacity:.32;cursor:not-allowed}
+.btn-secondary{background:var(--surface);border:1px solid var(--hairline);color:var(--ink)}
+.btn-danger{background:#fdf0ef;border:1px solid #f0cbc6;color:#9d2420}
+.btn-block{width:100%}
+.ghost-btn{
+  border:1px solid var(--hairline);background:var(--surface);border-radius:9px;
+  padding:5px 10px;font-size:.72rem;color:var(--ink-2);font-weight:600;
+}
+
+/* ============ 徽标 ============ */
+.badge{
+  display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;
+  font-size:.7rem;font-weight:700;line-height:1.65;white-space:nowrap;
+}
+.badge.in{background:var(--blue-tint);color:var(--blue-ink)}
+.badge.out{background:var(--orange-tint);color:var(--orange-ink)}
+.tags{font-size:.7rem;font-weight:500;color:var(--muted)}
+
+/* ============ 首页 ============ */
+.reminder-card{
+  width:100%;display:flex;align-items:center;gap:12px;text-align:left;
+  background:var(--surface);border:1px solid var(--hairline);border-radius:var(--radius);
+  padding:14px 16px;margin-bottom:12px;box-shadow:var(--shadow);color:inherit;
+}
+.reminder-icon{
+  width:40px;height:40px;border-radius:12px;background:var(--blue-tint);color:var(--blue-ink);
+  display:grid;place-items:center;flex:none;
+}
+.reminder-icon svg{width:20px;height:20px}
+.reminder-main{flex:1;min-width:0}
+.reminder-label,.reminder-title,.reminder-sub{display:block}
+.reminder-label{font-size:.68rem;color:var(--muted);letter-spacing:.03em}
+.reminder-title{font-size:.98rem;font-weight:700;margin-top:1px}
+.reminder-sub{font-size:.74rem;color:var(--ink-2);margin-top:2px}
+.chev{color:var(--muted);font-size:1.1rem;line-height:1}
+.quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.quick-btn{
+  border:1px solid var(--hairline);border-radius:16px;padding:16px 15px;text-align:left;
+  display:flex;flex-direction:column;gap:2px;color:var(--ink);box-shadow:var(--shadow);
+}
+.quick-btn.in{background:linear-gradient(180deg,#f1f7fe,#fcfcfb)}
+.quick-btn.out{background:linear-gradient(180deg,#fdf2ec,#fcfcfb)}
+.quick-btn .q-title{font-size:1.08rem;font-weight:750}
+.quick-btn .q-sub{font-size:.74rem;color:var(--muted)}
+.overview-card{width:100%;text-align:left;color:inherit}
+.overview-head{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:var(--muted);margin-bottom:10px}
+.overview{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.overview .k{font-size:.7rem;color:var(--muted)}
+.overview .v{font-size:1.06rem;font-weight:750;margin-top:3px;font-variant-numeric:tabular-nums}
+.overview-foot{font-size:.72rem;color:var(--muted);margin-top:10px;padding-top:9px;border-top:1px solid var(--hairline)}
+.list-card{padding:4px 16px}
+
+/* ============ 列表行 ============ */
+.row{
+  width:100%;display:flex;align-items:center;gap:11px;padding:12px 0;
+  border:0;border-bottom:1px solid var(--hairline);background:none;color:inherit;text-align:left;
+}
+.row:last-child{border-bottom:0}
+.row-main{flex:1;min-width:0}
+.row-title{font-size:.95rem;font-weight:650;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.row-sub{font-size:.73rem;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-amount{font-size:.98rem;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap}
+.date-col{font-size:.72rem;color:var(--muted);width:38px;flex:none;font-variant-numeric:tabular-nums}
+
+/* ============ 筛选 / 搜索 ============ */
+.filter-row{display:flex;gap:6px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.filter-row::-webkit-scrollbar{display:none}
+.chip{
+  border:1px solid var(--hairline);background:var(--surface);border-radius:999px;
+  padding:6px 13px;font-size:.78rem;color:var(--ink-2);white-space:nowrap;flex:none;
+}
+.chip.active{background:#2b2a27;color:#fff;border-color:#2b2a27;font-weight:650}
+.search-field{
+  display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--hairline);
+  border-radius:12px;padding:10px 13px;margin-bottom:10px;
+}
+.search-field svg{width:18px;height:18px;color:var(--muted);flex:none}
+.search-field input{border:0;outline:0;background:transparent;font-size:.9rem;flex:1;color:var(--ink);min-width:0}
+.search-field input::placeholder{color:var(--muted)}
+
+/* ============ 事件卡片 ============ */
+.event-card{
+  width:100%;display:block;text-align:left;color:inherit;border:1px solid var(--hairline);
+  border-radius:var(--radius);background:var(--surface);padding:15px 16px;margin-bottom:10px;
+  box-shadow:var(--shadow);
+}
+.event-top{display:flex;align-items:center;gap:8px}
+.event-title{font-size:1rem;font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.event-meta{font-size:.74rem;color:var(--muted);margin-top:5px}
+.event-bottom{display:flex;align-items:baseline;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid var(--hairline)}
+.event-bottom .people{font-size:.74rem;color:var(--muted)}
+.event-bottom .total{font-size:1rem;font-weight:750;font-variant-numeric:tabular-nums}
+
+/* ============ 事件详情 ============ */
+.detail-summary{background:linear-gradient(180deg,#fbfaf7,#fcfcfb)}
+.detail-total{font-size:1.9rem;font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.detail-count{font-size:.78rem;color:var(--muted);margin-top:2px}
+.detail-summary .btn{margin-top:14px}
+.detail-meta-line{font-size:.76rem;color:var(--ink-2);margin-bottom:10px;padding:0 2px}
+
+/* ============ 人员详情 ============ */
+.ref-card{
+  background:linear-gradient(180deg,#f2f7fe,#fcfcfb);
+  border:1px solid rgba(42,120,214,.18);border-radius:18px;padding:18px;margin-bottom:14px;
+  box-shadow:var(--shadow);
+}
+.ref-eyebrow{font-size:.7rem;font-weight:700;color:var(--blue-ink);letter-spacing:.08em}
+.ref-label{font-size:.76rem;color:var(--ink-2);margin-top:10px}
+.ref-amount{font-size:2.15rem;font-weight:780;letter-spacing:-.02em;line-height:1.15;margin-top:2px;font-variant-numeric:tabular-nums}
+.ref-sub{font-size:.75rem;color:var(--muted);margin-top:2px}
+.ref-divider{height:1px;background:rgba(42,120,214,.14);margin:14px 0}
+.ref-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ref-grid span{display:block;font-size:.68rem;color:var(--muted)}
+.ref-grid b{display:block;font-size:1rem;margin-top:3px;font-variant-numeric:tabular-nums}
+.ref-grid em{display:block;font-style:normal;font-size:.68rem;color:var(--muted);margin-top:2px;line-height:1.4}
+.load-more-wrap{padding-top:2px}
+.list-end{text-align:center;font-size:.72rem;color:var(--muted);padding:14px 0 4px}
+.person-actions{
+  flex:none;padding:10px 16px calc(12px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(247,244,239,0),var(--app-bg) 40%);
+}
+
+/* ============ 快速录入 ============ */
+.entry-head{padding-bottom:8px}
+.entry-head-main{flex:1;min-width:0;text-align:center}
+.entry-event{font-size:.98rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.entry-meta{font-size:.72rem;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+.entry-scroll{padding:0 16px 18px}
+.field-label{display:block;font-size:.76rem;font-weight:650;color:var(--ink-2);margin:6px 2px 7px}
+.name-input{
+  width:100%;border:1.5px solid var(--axis);border-radius:14px;padding:13px 15px;
+  font-size:1.12rem;background:var(--surface);color:var(--ink);outline:0;
+}
+.name-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(42,120,214,.15)}
+.name-input::placeholder{color:var(--muted);font-size:.92rem}
+.suggestions{display:flex;flex-direction:column;gap:6px;margin-top:7px}
+.suggestion{
+  display:flex;align-items:center;gap:9px;width:100%;padding:10px 12px;
+  background:var(--surface);border:1px solid var(--hairline);border-radius:11px;text-align:left;
+  font-size:.9rem;color:var(--ink);
+}
+.suggestion .s-tag{font-size:.72rem;color:var(--muted);margin-left:auto}
+.suggestion.s-new{color:var(--blue-ink);font-weight:600}
+.amount-card{
+  background:var(--surface);border:1px solid var(--hairline);border-radius:18px;
+  padding:14px 14px 12px;margin-top:14px;box-shadow:var(--shadow);
+}
+.amount-display{
+  font-size:2.1rem;font-weight:780;text-align:right;padding:0 4px 10px;
+  font-variant-numeric:tabular-nums;letter-spacing:-.02em;min-height:52px;overflow:hidden;
+}
+.amount-display .cur{font-size:1.25rem;font-weight:650;color:var(--muted);margin-right:3px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:11px}
+.chip.amount-chip{font-variant-numeric:tabular-nums;padding:6px 12px}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.key{
+  height:50px;border-radius:12px;border:1px solid var(--hairline);background:var(--surface);
+  font-size:1.22rem;font-weight:650;color:var(--ink);
+}
+.key:active{background:#f0efea}
+.key.key-back{font-size:1rem;color:var(--ink-2)}
+.optional-toggle{
+  width:100%;display:flex;justify-content:space-between;align-items:center;margin-top:12px;
+  background:none;border:0;padding:9px 2px;font-size:.82rem;color:var(--ink-2);font-weight:600;
+}
+.optional-fields{display:flex;flex-direction:column;gap:8px;padding-bottom:4px}
+.optional-fields input{
+  border:1px solid var(--hairline);border-radius:11px;padding:11px 13px;font-size:.9rem;
+  background:var(--surface);outline:0;color:var(--ink);
+}
+.optional-fields input:focus{border-color:var(--blue)}
+.recent-strip{
+  display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;
+  background:#f0efe9;border-radius:11px;font-size:.78rem;color:var(--ink-2);
+}
+.recent-strip button{
+  margin-left:auto;border:0;background:none;color:var(--blue-ink);font-weight:700;font-size:.78rem;
+}
+.entry-footer{
+  flex:none;padding:10px 16px calc(12px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(247,244,239,0),var(--app-bg) 38%);
+}
+
+/* ============ 统计 ============ */
+.year-switch{display:flex;gap:6px;margin:0 0 12px}
+.year-switch button{
+  border:1px solid var(--hairline);background:var(--surface);border-radius:999px;
+  padding:7px 15px;font-size:.8rem;font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums;
+}
+.year-switch button.active{background:#2b2a27;border-color:#2b2a27;color:#fff}
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.kpi{
+  background:var(--surface);border:1px solid var(--hairline);border-radius:14px;padding:13px 14px;
+  box-shadow:var(--shadow);
+}
+.kpi span{display:block;font-size:.7rem;color:var(--muted)}
+.kpi b{display:block;font-size:1.18rem;font-weight:750;margin-top:4px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.kpi .v-in{color:var(--blue-ink)}
+.kpi .v-out{color:var(--orange-ink)}
+.chart-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.chart-title{font-size:.95rem;font-weight:700}
+.chart-sub{font-size:.7rem;color:var(--muted);margin-top:2px}
+.legend{display:flex;gap:15px;margin:12px 0 2px;font-size:.74rem;color:var(--ink-2)}
+.legend-item{display:flex;align-items:center;gap:6px}
+.swatch{width:10px;height:10px;border-radius:2px;flex:none}
+.chart-wrap{position:relative}
+.chart-svg{display:block;width:100%;height:auto;overflow:visible}
+.axis-text{fill:var(--muted);font-size:10px;font-variant-numeric:tabular-nums}
+.bar{transition:opacity .12s}
+.mgroup:hover .bar,.mgroup:focus .bar{opacity:.72}
+.mgroup:focus{outline:none}
+.tooltip{
+  position:absolute;z-index:6;pointer-events:none;background:#fff;border:1px solid var(--hairline);
+  border-radius:10px;padding:8px 10px;box-shadow:0 8px 24px rgba(11,11,11,.14);
+  font-size:.74rem;opacity:0;transform:translate(-50%,-100%);transition:opacity .12s;white-space:nowrap;
+}
+.tooltip.show{opacity:1}
+.tt-month{font-weight:750;margin-bottom:4px}
+.tt-row{display:flex;align-items:center;gap:6px;color:var(--ink-2);margin-top:3px}
+.tt-row b{color:var(--ink);font-variant-numeric:tabular-nums;margin-left:auto;padding-left:16px}
+.tt-key{width:12px;height:2px;border-radius:1px;flex:none}
+.chart-summary{font-size:.72rem;color:var(--muted);margin-top:8px;line-height:1.5}
+.data-table{width:100%;border-collapse:collapse;font-size:.73rem;margin-top:8px}
+.data-table th,.data-table td{
+  text-align:right;padding:5px 4px;border-bottom:1px solid var(--hairline);font-variant-numeric:tabular-nums;
+}
+.data-table th:first-child,.data-table td:first-child{text-align:left;font-variant-numeric:normal}
+.data-table thead th{color:var(--muted);font-weight:650}
+.type-row{margin-bottom:11px}
+.type-row:last-child{margin-bottom:2px}
+.tr-head{display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:5px}
+.tr-head b{font-variant-numeric:tabular-nums;font-weight:650}
+.type-track{height:10px;border-radius:999px;background:#efeee8;overflow:hidden}
+.type-fill{height:100%;border-radius:999px;background:var(--ink-2)}
+
+/* ============ 设置 ============ */
+.settings-group{margin-bottom:16px}
+.settings-label{font-size:.7rem;color:var(--muted);padding:0 4px 6px;letter-spacing:.04em}
+.settings-card{background:var(--surface);border:1px solid var(--hairline);border-radius:14px;overflow:hidden}
+.setting-row{
+  width:100%;display:flex;align-items:center;gap:12px;padding:13px 15px;text-align:left;
+  background:none;border:0;border-bottom:1px solid var(--hairline);font-size:.9rem;color:inherit;
+}
+.setting-row:last-child{border-bottom:0}
+.setting-row .val{margin-left:auto;color:var(--muted);font-size:.8rem}
+.switch{position:relative;width:44px;height:26px;flex:none;margin-left:auto}
+.switch input{position:absolute;opacity:0;width:0;height:0}
+.switch span{position:absolute;inset:0;border-radius:999px;background:#dcdad2;transition:.18s;cursor:pointer}
+.switch span::after{
+  content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;
+  top:3px;left:3px;transition:.18s;box-shadow:0 1px 2px rgba(0,0,0,.2);
+}
+.switch input:checked + span{background:var(--blue)}
+.switch input:checked + span::after{transform:translateX(18px)}
+.segmented{display:flex;background:#efeee8;border-radius:10px;padding:3px;gap:2px;margin-left:auto}
+.segmented button{border:0;background:transparent;padding:6px 10px;border-radius:8px;font-size:.76rem;color:var(--ink-2)}
+.segmented button.active{background:#fff;color:var(--ink);font-weight:650;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+
+/* ============ 备份 ============ */
+.card-title{font-size:.94rem;font-weight:700}
+.card-desc{font-size:.76rem;color:var(--muted);line-height:1.6;margin:5px 0 12px}
+.backup-preview{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 14px}
+.backup-preview div{background:#f4f2ed;border-radius:10px;padding:10px;text-align:center}
+.backup-preview b{display:block;font-size:1.1rem;font-weight:750}
+.backup-preview span{font-size:.68rem;color:var(--muted)}
+.radio-list{display:flex;flex-direction:column;gap:8px}
+.radio-list label{
+  display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:10px 12px;
+  border:1px solid var(--hairline);border-radius:10px;font-size:.85rem;
+}
+.radio-list small{width:100%;color:var(--muted);font-size:.7rem;margin-left:21px}
+
+/* ============ 底部导航 ============ */
+.tabbar{
+  flex:none;display:none;grid-template-columns:repeat(5,1fr);
+  border-top:1px solid var(--hairline);background:rgba(252,252,251,.97);
+  padding:6px 4px 11px;backdrop-filter:blur(8px);
+}
+.tabbar.show{display:grid}
+.tab{
+  background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;
+  font-size:.64rem;color:var(--muted);padding:4px 0;font-weight:500;
+}
+.tab svg{width:22px;height:22px}
+.tab.active{color:var(--blue-ink);font-weight:700}
+
+/* ============ 弹层 / 提示 ============ */
+.overlay{
+  position:absolute;inset:0;background:rgba(11,11,11,.35);opacity:0;pointer-events:none;
+  transition:opacity .2s;z-index:20;
+}
+.overlay.show{opacity:1;pointer-events:auto}
+.sheet{
+  position:absolute;left:0;right:0;bottom:0;background:var(--surface);
+  border-radius:22px 22px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));
+  transform:translateY(105%);transition:transform .24s cubic-bezier(.2,.8,.2,1);
+  z-index:21;box-shadow:0 -12px 40px rgba(0,0,0,.18);
+}
+.sheet.show{transform:translateY(0)}
+.grabber{width:38px;height:4px;border-radius:2px;background:#d9d6ce;margin:0 auto 13px}
+.sheet-title{font-size:1.02rem;font-weight:750}
+.sheet-sub{font-size:.78rem;color:var(--muted);margin-top:4px;line-height:1.5}
+.sheet-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}
+.sheet-list{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.sheet-item{
+  width:100%;text-align:left;border:1px solid var(--hairline);border-radius:12px;
+  padding:12px 14px;background:var(--surface);color:var(--ink);font-size:.88rem;
+}
+.sheet-item small{display:block;color:var(--muted);font-size:.7rem;margin-top:2px}
+.sheet-cancel{width:100%;margin-top:10px;border:0;background:none;color:var(--muted);font-size:.8rem;padding:8px}
+.dialog-bg{
+  position:absolute;inset:0;background:rgba(11,11,11,.4);opacity:0;pointer-events:none;
+  transition:opacity .18s;z-index:30;
+}
+.dialog-bg.show{opacity:1;pointer-events:auto}
+.dialog{
+  position:absolute;left:26px;right:26px;top:50%;transform:translateY(-50%) scale(.96);
+  background:var(--surface);border-radius:18px;padding:20px;z-index:31;
+  opacity:0;pointer-events:none;transition:.18s;box-shadow:0 20px 60px rgba(0,0,0,.25);
+}
+.dialog.show{opacity:1;pointer-events:auto;transform:translateY(-50%) scale(1)}
+.dialog h3{font-size:1rem;margin:0 0 7px}
+.dialog p{font-size:.8rem;color:var(--ink-2);line-height:1.6;margin:0}
+.dialog-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:17px}
+.toast{
+  position:absolute;left:16px;right:16px;bottom:84px;background:#2b2a27;color:#fff;
+  border-radius:12px;padding:12px 14px;font-size:.82rem;display:flex;align-items:center;gap:12px;
+  opacity:0;transform:translateY(8px);transition:.2s;z-index:40;pointer-events:none;
+  box-shadow:0 10px 30px rgba(0,0,0,.25);
+}
+.toast.show{opacity:1;transform:translateY(0);pointer-events:auto}
+.toast button{margin-left:auto;background:none;border:0;color:#8fc0ff;font-weight:700;font-size:.82rem;padding:0}
+
+/* ============ 事件选择 / 新建 ============ */
+.direction-seg{margin-left:0;width:max-content;background:#efeee8}
+.direction-seg button{padding:8px 24px;font-size:.85rem}
+.date-input{color-scheme:light}
+.sheet-item.sheet-item-new{color:var(--blue-ink);font-weight:650;border-style:dashed;background:#f7fbff}
+.si-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#sheetBody{display:flex;flex-direction:column;min-height:0}
+.sheet{max-height:84%;display:flex;flex-direction:column}
+.sheet-list{overflow-y:auto;max-height:46vh}
+
+/* ============ 小屏 ============ */
+@media (max-width:480px){
+  body{display:block;background:var(--app-bg)}
+  .phone{width:100%;height:100dvh;border:0;border-radius:0;box-shadow:none}
+}
+</style>
+</head>
+<body>
+<main class="phone" id="phone">
+  <div class="statusbar">
+    <span>9:41</span>
+    <span class="icons" aria-hidden="true">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+      <svg width="16" height="11" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M1.5 4.2a9 9 0 0 1 13 0M4 6.6a5.6 5.6 0 0 1 8 0M6.6 8.9a2.2 2.2 0 0 1 2.8 0"/></svg>
+      <svg width="22" height="11" viewBox="0 0 22 11" fill="none"><rect x="0.5" y="0.5" width="18" height="10" rx="3" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="13.5" height="7" rx="1.6" fill="currentColor"/><path d="M20 4v3" stroke="currentColor" opacity=".45" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </span>
+  </div>
+
+  <div class="viewport">
+    <!-- ================= 首页 ================= -->
+    <section class="screen active" data-screen="home">
+      <div class="screen-head">
+        <h1>人情世故簿</h1>
+        <div class="head-actions">
+          <button class="icon-btn" id="homeSearch" aria-label="搜索">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="scroll">
+        <div class="today-line" id="todayLine">今天 · 11月26日</div>
+        <button class="reminder-card" id="reminderCard">
+          <span class="reminder-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6Z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>
+          </span>
+          <span class="reminder-main">
+            <span class="reminder-label">近 7 天事项</span>
+            <span class="reminder-title">老李家嫁女</span>
+            <span class="reminder-sub" id="reminderSub">12/06 · 还有 10 天</span>
+          </span>
+          <span class="chev">›</span>
+        </button>
+
+        <div class="quick-actions">
+          <button class="quick-btn in" data-action="entry-in">
+            <span class="q-title">收礼</span><span class="q-sub">开始录入</span>
+          </button>
+          <button class="quick-btn out" data-action="entry-out">
+            <span class="q-title">送礼</span><span class="q-sub">记一笔</span>
+          </button>
+        </div>
+
+        <button class="card overview-card" id="homeOverview">
+          <div class="overview-head"><span>2026 年</span><span>查看统计 ›</span></div>
+          <div class="overview">
+            <div><div class="k">收礼</div><div class="v" id="homeIn">¥12,600</div></div>
+            <div><div class="k">送礼</div><div class="v" id="homeOut">¥8,800</div></div>
+            <div><div class="k">净额</div><div class="v" id="homeNet">+¥3,800</div></div>
+          </div>
+          <div class="overview-foot" id="homeCount">共 46 笔往来</div>
+        </button>
+
+        <div class="section-title">最近记录</div>
+        <div class="card list-card" id="homeRecent"></div>
+      </div>
+    </section>
+
+    <!-- ================= 事件 ================= -->
+    <section class="screen" data-screen="events">
+      <div class="screen-head">
+        <h1>事件</h1>
+        <div class="head-actions">
+          <button class="icon-btn" id="eventNew" aria-label="新建事件">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="scroll">
+        <div class="filter-row" id="eventFilters">
+          <button class="chip active" data-efilter="all">全部</button>
+          <button class="chip" data-efilter="in">收礼</button>
+          <button class="chip" data-efilter="out">送礼</button>
+        </div>
+        <div id="eventList"></div>
+      </div>
+    </section>
+
+    <!-- ================= 事件详情 ================= -->
+    <section class="screen" data-screen="eventDetail">
+      <div class="screen-head">
+        <button class="icon-btn" data-back aria-label="返回">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>
+        </button>
+        <div class="head-main">
+          <div class="head-title" id="eventDetailTitle">事件</div>
+          <div class="head-sub" id="eventDetailMeta"></div>
+        </div>
+        <button class="icon-btn" id="eventEdit" aria-label="编辑">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 20h4L18.5 9.5l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg>
+        </button>
+      </div>
+      <div class="scroll">
+        <div class="card detail-summary">
+          <div class="detail-total" id="eventDetailTotal">¥0</div>
+          <div class="detail-count" id="eventDetailCount">0 人</div>
+          <button class="btn btn-primary btn-block" id="eventContinue">＋ 继续录入</button>
+        </div>
+        <div class="section-title">本场记录</div>
+        <div class="card list-card" id="eventEntries"></div>
+      </div>
+    </section>
+
+    <!-- ================= 新建事件 ================= -->
+    <section class="screen" data-screen="eventCreate">
+      <div class="screen-head">
+        <button class="icon-btn" data-back aria-label="返回">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>
+        </button>
+        <h1 style="font-size:1.12rem">新建事件</h1>
+      </div>
+      <div class="scroll">
+        <div class="field-label">方向</div>
+        <div class="segmented direction-seg" id="createDirection">
+          <button data-dir="in" class="active">收礼</button>
+          <button data-dir="out">送礼</button>
+        </div>
+
+        <label class="field-label" for="eventTitleInput" style="margin-top:16px">事件名称</label>
+        <input class="name-input" id="eventTitleInput" placeholder="如：王家满月、老李家嫁女" autocomplete="off">
+
+        <div class="field-label" style="margin-top:16px">事件类型</div>
+        <div class="chips" id="typeChips">
+          <button class="chip type-chip active" data-type="婚嫁">婚嫁</button>
+          <button class="chip type-chip" data-type="满月">满月</button>
+          <button class="chip type-chip" data-type="升学">升学</button>
+          <button class="chip type-chip" data-type="乔迁">乔迁</button>
+          <button class="chip type-chip" data-type="寿宴">寿宴</button>
+          <button class="chip type-chip" data-type="白事">白事</button>
+          <button class="chip type-chip" data-type="其他">其他</button>
+        </div>
+
+        <label class="field-label" for="eventDateInput" style="margin-top:16px">日期</label>
+        <input class="name-input date-input" id="eventDateInput" type="date" value="2026-11-26">
+
+        <label class="field-label" for="eventLocationInput" style="margin-top:16px">地点（选填）</label>
+        <input class="name-input" id="eventLocationInput" placeholder="如：老家祠堂">
+
+        <div class="hint">创建后会直接进入快速录入。</div>
+      </div>
+      <div class="entry-footer">
+        <button class="btn btn-primary btn-block" id="createEventBtn" disabled>创建并开始录入</button>
+      </div>
+    </section>
+
+    <!-- ================= 人员 ================= -->
+    <section class="screen" data-screen="people">
+      <div class="screen-head">
+        <h1>人员</h1>
+        <div class="head-actions">
+          <button class="icon-btn" id="personNew" aria-label="新建人员">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="scroll">
+        <div class="search-field">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
+          <input id="peopleSearch" placeholder="搜索姓名 / 拼音首字母">
+        </div>
+        <div class="filter-row" id="peopleFilters">
+          <button class="chip active" data-rfilter="all">全部</button>
+          <button class="chip" data-rfilter="亲戚">亲戚</button>
+          <button class="chip" data-rfilter="同事">同事</button>
+          <button class="chip" data-rfilter="邻居">邻居</button>
+          <button class="chip" data-rfilter="同学">同学</button>
+          <button class="chip" data-rfilter="朋友">朋友</button>
+        </div>
+        <div class="card list-card" id="peopleList"></div>
+      </div>
+    </section>
+
+    <!-- ================= 人员详情 ================= -->
+    <section class="screen" data-screen="personDetail">
+      <div class="screen-head">
+        <button class="icon-btn" data-back aria-label="返回">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>
+        </button>
+        <div class="head-main">
+          <div class="head-title" id="personName">人员</div>
+          <div class="head-sub" id="personTags"></div>
+        </div>
+        <button class="icon-btn" id="personEdit" aria-label="编辑">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 20h4L18.5 9.5l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg>
+        </button>
+      </div>
+      <div class="scroll person-detail-scroll">
+        <div class="ref-card" id="refCard"></div>
+        <div class="filter-row" id="personFilters">
+          <button class="chip active" data-pfilter="all">全部</button>
+          <button class="chip" data-pfilter="in">只看收</button>
+          <button class="chip" data-pfilter="out">只看送</button>
+        </div>
+        <div class="section-title" id="personListTitle">往来记录</div>
+        <div class="card list-card" id="personEntries"></div>
+        <div class="load-more-wrap" id="loadMoreWrap"></div>
+      </div>
+      <div class="person-actions">
+        <button class="btn btn-primary btn-block" id="personAdd">＋ 记一笔</button>
+      </div>
+    </section>
+
+    <!-- ================= 快速录入 ================= -->
+    <section class="screen" data-screen="entry">
+      <div class="screen-head entry-head">
+        <button class="icon-btn" data-back aria-label="结束录入">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>
+        </button>
+        <div class="entry-head-main">
+          <div class="entry-event" id="entryEventTitle">事件</div>
+          <div class="entry-meta" id="entryMeta"></div>
+        </div>
+        <span class="badge in" id="entryDir">收</span>
+      </div>
+      <div class="scroll entry-scroll">
+        <label class="field-label" for="nameInput">姓名</label>
+        <input id="nameInput" class="name-input" placeholder="输入姓名或拼音首字母" autocomplete="off">
+        <div class="suggestions" id="suggestions"></div>
+
+        <div class="amount-card">
+          <label class="field-label" style="margin-top:0">金额</label>
+          <div class="amount-display" id="amountDisplay"><span class="cur">¥</span>0</div>
+          <div class="chips" id="amountChips">
+            <button class="chip amount-chip" data-amount="100">100</button>
+            <button class="chip amount-chip" data-amount="200">200</button>
+            <button class="chip amount-chip" data-amount="500">500</button>
+            <button class="chip amount-chip" data-amount="600">600</button>
+            <button class="chip amount-chip" data-amount="800">800</button>
+            <button class="chip amount-chip" data-amount="1000">1000</button>
+          </div>
+          <div class="keypad" id="keypad">
+            <button class="key" data-key="1">1</button><button class="key" data-key="2">2</button><button class="key" data-key="3">3</button>
+            <button class="key" data-key="4">4</button><button class="key" data-key="5">5</button><button class="key" data-key="6">6</button>
+            <button class="key" data-key="7">7</button><button class="key" data-key="8">8</button><button class="key" data-key="9">9</button>
+            <button class="key" data-key=".">.</button><button class="key" data-key="0">0</button><button class="key key-back" data-key="back">⌫</button>
+          </div>
+        </div>
+
+        <button class="optional-toggle" id="optionalToggle">
+          <span>实物 / 备注（选填）</span><span id="optionalArrow">▾</span>
+        </button>
+        <div class="optional-fields" id="optionalFields" hidden>
+          <input id="itemInput" placeholder="实物，如：两瓶酒、一床被子">
+          <input id="noteInput" placeholder="备注">
+        </div>
+
+        <div class="recent-strip" id="recentStrip" hidden></div>
+      </div>
+      <div class="entry-footer">
+        <button class="btn btn-primary btn-block" id="saveBtn" disabled>保存并继续</button>
+      </div>
+    </section>
+
+    <!-- ================= 统计 ================= -->
+    <section class="screen" data-screen="stats">
+      <div class="screen-head">
+        <h1>统计</h1>
+      </div>
+      <div class="scroll">
+        <div class="year-switch" id="yearSwitch">
+          <button data-year="2025">2025 年</button>
+          <button data-year="2026" class="active">2026 年</button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi"><span>收礼</span><b class="v-in" id="kpiIn">¥0</b></div>
+          <div class="kpi"><span>送礼</span><b class="v-out" id="kpiOut">¥0</b></div>
+          <div class="kpi"><span>净额</span><b id="kpiNet">¥0</b></div>
+          <div class="kpi"><span>往来笔数</span><b id="kpiCount">0</b></div>
+        </div>
+
+        <div class="card">
+          <div class="chart-head">
+            <div>
+              <div class="chart-title">月度往来</div>
+              <div class="chart-sub">单位：元 · 演示数据</div>
+            </div>
+            <button class="ghost-btn" id="tableToggle">表格</button>
+          </div>
+          <div class="legend">
+            <span class="legend-item"><span class="swatch" style="background:var(--blue)"></span>收礼</span>
+            <span class="legend-item"><span class="swatch" style="background:var(--orange)"></span>送礼</span>
+          </div>
+          <div id="chartArea"></div>
+          <div class="chart-summary" id="chartSummary"></div>
+        </div>
+
+        <div class="card">
+          <div class="chart-head" style="margin-bottom:12px">
+            <div>
+              <div class="chart-title">按事件类型</div>
+              <div class="chart-sub" id="typeSub">收 + 送总额 · 2026 年</div>
+            </div>
+          </div>
+          <div id="typeList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 设置 ================= -->
+    <section class="screen" data-screen="settings">
+      <div class="screen-head"><h1>设置</h1></div>
+      <div class="scroll">
+        <div class="settings-group">
+          <div class="settings-label">显示</div>
+          <div class="settings-card">
+            <div class="setting-row">
+              <span>字号</span>
+              <div class="segmented" id="fontSeg">
+                <button data-fs="16px" class="active">标准</button>
+                <button data-fs="18px">大</button>
+                <button data-fs="20px">特大</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="settings-label">录入</div>
+          <div class="settings-card">
+            <button class="setting-row" data-toast="常用金额编辑（原型未展开）"><span>常用金额</span><span class="val">6 个 ›</span></button>
+            <div class="setting-row">
+              <span>记账人字段</span>
+              <label class="switch"><input type="checkbox" id="recorderToggle"><span></span></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="settings-label">分类</div>
+          <div class="settings-card">
+            <button class="setting-row" data-toast="关系标签管理（原型未展开）"><span>关系标签</span><span class="val">5 个 ›</span></button>
+            <button class="setting-row" data-toast="事件类型管理（原型未展开）"><span>事件类型</span><span class="val">7 个 ›</span></button>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="settings-label">安全</div>
+          <div class="settings-card">
+            <div class="setting-row">
+              <span>应用锁</span>
+              <label class="switch"><input type="checkbox" id="lockToggle"><span></span></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="settings-label">数据</div>
+          <div class="settings-card">
+            <button class="setting-row" id="openBackup"><span>备份与恢复</span><span class="val">›</span></button>
+            <button class="setting-row" data-toast="回收站（原型未展开）"><span>回收站</span><span class="val">›</span></button>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="settings-label">其他</div>
+          <div class="settings-card">
+            <button class="setting-row" data-toast="提醒权限引导（原型未展开）"><span>提醒权限设置</span><span class="val">›</span></button>
+            <button class="setting-row" data-toast="人情世故簿 v1.0 原型 · 仅用于交互评审"><span>关于与隐私</span><span class="val">›</span></button>
+          </div>
+        </div>
+        <p class="privacy-note">演示数据仅存在于当前页面，刷新即重置。</p>
+      </div>
+    </section>
+
+    <!-- ================= 备份 ================= -->
+    <section class="screen" data-screen="backup">
+      <div class="screen-head">
+        <button class="icon-btn" data-back aria-label="返回">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>
+        </button>
+        <h1 style="font-size:1.12rem">备份与恢复</h1>
+      </div>
+      <div class="scroll">
+        <div class="card">
+          <div class="card-title">完整备份</div>
+          <p class="card-desc">包含全部人员、事件、记录与设置，可完整恢复。文件只保存在你选择的位置。</p>
+          <button class="btn btn-primary btn-block" id="exportJson">导出 JSON 备份</button>
+          <button class="btn btn-secondary btn-block" id="exportCsv" style="margin-top:8px">导出 CSV 表格</button>
+          <div class="hint">上次备份：2026-11-20 20:14</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">从备份恢复</div>
+          <p class="card-desc">导入前会自动生成一份本地快照，出错可回滚。</p>
+          <button class="btn btn-secondary btn-block" id="importBtn">选择备份文件</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">自动快照</div>
+          <p class="card-desc">每日自动保存一次，保留最近 7 份。</p>
+          <button class="setting-row" id="snapshotBtn" style="padding:10px 0 0;border-bottom:0"><span>查看快照</span><span class="val">7 份 ›</span></button>
+        </div>
+
+        <p class="privacy-note">数据只保存在本机，不会上传。导出的文件包含敏感信息，请妥善保管。</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- 底部导航 -->
+  <nav class="tabbar" id="tabbar" aria-label="主导航">
+    <button class="tab active" data-tab="home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h5v-6h4v6h5V9.5"/></svg>
+      <span>首页</span>
+    </button>
+    <button class="tab" data-tab="events">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>
+      <span>事件</span>
+    </button>
+    <button class="tab" data-tab="people">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 5.5a3 3 0 0 1 0 5.8M18 14.5c2.1.6 3.5 2.3 3.5 4.5"/></svg>
+      <span>人员</span>
+    </button>
+    <button class="tab" data-tab="stats">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+      <span>统计</span>
+    </button>
+    <button class="tab" data-tab="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+      <span>设置</span>
+    </button>
+  </nav>
+
+  <!-- 弹层 -->
+  <div class="overlay" id="sheetBackdrop"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div id="sheetBody"></div></div>
+  <div class="dialog-bg" id="dialogBg"></div>
+  <div class="dialog" id="dialog" role="alertdialog" aria-modal="true">
+    <h3 id="dialogTitle">提示</h3>
+    <div id="dialogBody"><p></p></div>
+    <div class="dialog-actions">
+      <button class="btn btn-secondary" id="dialogCancel">取消</button>
+      <button class="btn btn-primary" id="dialogOk">确定</button>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</main>
+
+<script>
+/* =========================================================
+   人情世故簿 · 交互原型
+   说明：纯前端演示，数据仅存在于内存，刷新即重置。
+   图表配色使用经校验的分类色（蓝 / 橙），并提供表格视图。
+   ========================================================= */
+const TODAY = '2026-11-26';
+
+/* ---------- 演示数据 ---------- */
+const PEOPLE = [
+  {id:'p1', name:'张伟', aliases:['小伟'], tags:['亲戚','同事'], pinyin:'zhangwei zw xiaowei xw'},
+  {id:'p2', name:'李娜', aliases:[], tags:['同事'], pinyin:'lina ln'},
+  {id:'p3', name:'王强', aliases:[], tags:['邻居'], pinyin:'wangqiang wq'},
+  {id:'p4', name:'赵敏', aliases:[], tags:['同学'], pinyin:'zhaomin zm'},
+  {id:'p5', name:'陈静', aliases:[], tags:['朋友'], pinyin:'chenjing cj'},
+  {id:'p6', name:'刘洋', aliases:[], tags:['亲戚'], pinyin:'liuyang ly'},
+  {id:'p7', name:'周涛', aliases:[], tags:['同事'], pinyin:'zhoutao zt'},
+  {id:'p8', name:'孙丽', aliases:[], tags:['亲戚'], pinyin:'sunli sl'},
+  {id:'p9', name:'陈叔', aliases:[], tags:['邻居'], pinyin:'chenshu cs'},
+  {id:'p10', name:'赵大山', aliases:[], tags:['亲戚'], pinyin:'zhaodashan zds'},
+  {id:'p11', name:'钱秀英', aliases:[], tags:['亲戚'], pinyin:'qianxiuying qxy'},
+  {id:'p12', name:'孙德福', aliases:[], tags:['邻居'], pinyin:'sundefu sdf'},
+  {id:'p13', name:'李桂兰', aliases:[], tags:['亲戚'], pinyin:'liguilan lgl'},
+  {id:'p14', name:'周建国', aliases:[], tags:['同事'], pinyin:'zhoujianguo zjg'},
+  {id:'p15', name:'吴春梅', aliases:[], tags:['朋友'], pinyin:'wuchunmei wcm'},
+  {id:'p16', name:'郑海涛', aliases:[], tags:['同学'], pinyin:'zhenghaitao zht'},
+  {id:'p17', name:'王丽华', aliases:[], tags:['亲戚'], pinyin:'wanglihua wlh'},
+  {id:'p18', name:'冯志强', aliases:[], tags:['同事'], pinyin:'fengzhiqiang fzq'},
+  {id:'p19', name:'陈玉珍', aliases:[], tags:['亲戚'], pinyin:'chenyuzhen cyz'},
+  {id:'p20', name:'褚明亮', aliases:[], tags:['朋友'], pinyin:'chumingliang cml'},
+  {id:'p21', name:'卫小燕', aliases:[], tags:['邻居'], pinyin:'weixiaoyan wxy'}
+];
+
+const EVENTS = [
+  {id:'e1', title:'老李家嫁女', type:'婚嫁', date:'2026-12-06', direction:'out'},
+  {id:'e2', title:'王家满月', type:'满月', date:'2026-11-02', direction:'in'},
+  {id:'e3', title:'陈叔乔迁', type:'乔迁', date:'2026-10-12', direction:'out'},
+  {id:'e4', title:'赵家寿宴', type:'寿宴', date:'2026-09-20', direction:'in'}
+];
+
+let EVENT_SEQ = 4;
+let ENTRY_SEQ = 0;
+const entries = [];
+function addEntry(personId, eventId, eventTitle, type, direction, amount, date){
+  entries.push({id:'x'+(++ENTRY_SEQ), personId, eventId, eventTitle, type, direction, amount, date});
+}
+
+/* 王家满月（收） */
+[['p1',600],['p2',500],['p3',400],['p4',300],['p5',200],['p6',400],['p7',300],['p8',500]]
+  .forEach(([pid,amt])=>addEntry(pid,'e2','王家满月','满月','in',amt,'2026-11-02'));
+/* 陈叔乔迁（送） */
+addEntry('p9','e3','陈叔乔迁','乔迁','out',600,'2026-10-12');
+/* 赵家寿宴（收） */
+[['p10',600],['p11',500],['p12',500],['p13',400],['p14',400],['p15',400],['p16',400],
+ ['p17',400],['p18',400],['p19',300],['p20',300],['p21',200]]
+  .forEach(([pid,amt])=>addEntry(pid,'e4','赵家寿宴','寿宴','in',amt,'2026-09-20'));
+/* 张伟的历史往来（用于演示分页与还礼参考） */
+[
+  ['2024-10-02','in',400,'李家满月','满月'],
+  ['2023-05-01','out',500,'张家婚宴','婚嫁'],
+  ['2021-09-10','in',400,'陈家升学','升学'],
+  ['2019-02-16','out',300,'王家满月','满月'],
+  ['2018-11-03','in',200,'赵家婚宴','婚嫁'],
+  ['2017-06-08','out',200,'刘家乔迁','乔迁'],
+  ['2016-10-01','in',300,'孙家寿宴','寿宴'],
+  ['2015-05-20','out',200,'周家婚宴','婚嫁'],
+  ['2014-12-12','in',100,'吴家满月','满月'],
+  ['2013-09-09','out',200,'郑家升学','升学'],
+  ['2012-03-03','in',100,'冯家乔迁','乔迁']
+].forEach(([d,dir,amt,title,type])=>addEntry('p1',null,title,type,dir,amt,d));
+
+/* 统计数据（演示） */
+const STATS = {
+  2026:{
+    in:[600,400,1200,800,1600,900,500,1300,700,1000,1500,2100],
+    out:[300,200,800,500,900,400,300,700,400,600,1200,2500],
+    count:46,
+    types:[['婚嫁',9000],['满月',5200],['升学',2800],['乔迁',2400],['寿宴',2000]]
+  },
+  2025:{
+    in:[800,600,1500,1000,1800,900,700,1600,900,1100,1300,2000],
+    out:[400,300,900,600,1000,500,400,900,500,700,800,1200],
+    count:38,
+    types:[['婚嫁',8000],['满月',5000],['升学',3000],['乔迁',3000],['寿宴',3400]]
+  }
+};
+
+/* ---------- 状态 ---------- */
+const state = {
+  stack:['home'],
+  eventId:null,
+  eventFilter:'all',
+  peopleQuery:'',
+  relationFilter:'all',
+  personView:{id:null, filter:'all', page:1},
+  statsYear:2026,
+  statsTable:false,
+  entryCtx:null,
+  createCtx:{direction:'in', personId:null},
+  createType:'婚嫁',
+  draft:{name:'', personId:null, amount:'', forceNew:false},
+  lastAdded:null,
+  lastSave:null
+};
+
+/* ---------- 工具 ---------- */
+const $ = (s, root=document)=>root.querySelector(s);
+const $$ = (s, root=document)=>Array.from(root.querySelectorAll(s));
+const esc = s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n=>Number(n||0).toLocaleString('zh-CN');
+const money = n=>'¥'+fmt(n);
+const signedMoney = n=>n>0?'+¥'+fmt(n):n<0?'-¥'+fmt(Math.abs(n)):'¥0';
+const dirLabel = d=>d==='in'?'收':'送';
+const byDateDesc = (a,b)=> (b.date||'').localeCompare(a.date||'') || String(b.id).localeCompare(String(a.id));
+const personById = id=>PEOPLE.find(p=>p.id===id);
+const eventById = id=>EVENTS.find(e=>e.id===id);
+const entriesOf = id=>entries.filter(e=>e.personId===id);
+const eventEntries = id=>entries.filter(e=>e.eventId===id).sort(byDateDesc);
+const sum = arr=>arr.reduce((a,e)=>a+(Number(e.amount)||0),0);
+const dayDiff = (a,b)=>Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/86400000);
+const fullDate = d=>d.replace(/-/g,'-');
+const mmdd = d=>{const p=d.split('-');return p[1]+'/'+p[2];};
+
+/* ---------- 导航 ---------- */
+const TAB_SCREENS = ['home','events','people','stats','settings'];
+function refresh(name){
+  if(name==='home') renderHome();
+  else if(name==='events') renderEvents();
+  else if(name==='people') renderPeople();
+  else if(name==='stats') renderStats();
+  else if(name==='eventDetail') renderEventDetail(state.eventId);
+  else if(name==='personDetail') renderPersonDetail();
+}
+function showScreen(name){
+  $$('.screen').forEach(s=>s.classList.toggle('active', s.dataset.screen===name));
+  const isTab = TAB_SCREENS.includes(name);
+  $('#tabbar').classList.toggle('show', isTab);
+  if(isTab){
+    $$('.tab').forEach(t=>t.classList.toggle('active', t.dataset.tab===name));
+  }
+  refresh(name);
+  $('.screen.active .scroll')?.scrollTo({top:0});
+}
+function goTab(name){ state.stack=[name]; showScreen(name); }
+function push(name){ state.stack.push(name); showScreen(name); }
+function back(){
+  if(state.stack.length>1){ state.stack.pop(); showScreen(state.stack[state.stack.length-1]); }
+}
+
+/* ---------- 渲染：首页 ---------- */
+function teamTotals(list){
+  let ti=0,to=0;
+  list.forEach(e=>{ if(e.direction==='in') ti+=Number(e.amount); else to+=Number(e.amount); });
+  return {in:ti,out:to,net:ti-to};
+}
+function renderHome(){
+  const d = STATS[2026];
+  const ti = d.in.reduce((a,b)=>a+b,0), to = d.out.reduce((a,b)=>a+b,0);
+  $('#homeIn').textContent = money(ti);
+  $('#homeOut').textContent = money(to);
+  $('#homeNet').textContent = signedMoney(ti-to);
+  $('#homeCount').textContent = `共 ${d.count} 笔往来`;
+
+  const days = dayDiff(TODAY,'2026-12-06');
+  $('#reminderSub').textContent = `12/06 · ${days>0?'还有 '+days+' 天':'今天'}`;
+  const [, tm, td] = TODAY.split('-').map(Number);
+  $('#todayLine').textContent = `今天 · ${tm}月${td}日`;
+
+  const recent = [...entries].sort(byDateDesc).slice(0,3);
+  $('#homeRecent').innerHTML = recent.map(e=>{
+    const p = personById(e.personId);
+    return `<button class="row" data-open-person="${e.personId}">
+      <span class="badge ${e.direction}">${dirLabel(e.direction)}</span>
+      <span class="row-main">
+        <span class="row-title">${esc(p?p.name:'未知')}</span>
+        <span class="row-sub">${esc(e.eventTitle)} · ${mmdd(e.date)}</span>
+      </span>
+      <span class="row-amount">${money(e.amount)}</span>
+    </button>`;
+  }).join('') || `<div class="empty"><div class="empty-title">还没有往来记录</div><div class="empty-sub">点上方「收礼」开始记第一笔</div></div>`;
+}
+
+/* ---------- 渲染：事件列表 ---------- */
+function renderEvents(){
+  let list = [...EVENTS].sort((a,b)=>b.date.localeCompare(a.date));
+  if(state.eventFilter!=='all') list = list.filter(e=>e.direction===state.eventFilter);
+  $('#eventList').innerHTML = list.map(e=>{
+    const es = eventEntries(e.id);
+    const t = sum(es);
+    const peopleCount = new Set(es.map(x=>x.personId)).size;
+    const days = dayDiff(TODAY,e.date);
+    const when = days>0 ? `还有 ${days} 天` : days===0 ? '今天' : '已结束';
+    return `<button class="event-card" data-open-event="${e.id}">
+      <span class="event-top">
+        <span class="event-title">${esc(e.title)}</span>
+        <span class="badge ${e.direction}">${dirLabel(e.direction)}</span>
+      </span>
+      <div class="event-meta">${esc(e.type)} · ${e.date} · ${when}</div>
+      <div class="event-bottom">
+        <span class="people">${peopleCount} 人</span>
+        <span class="total">${money(t)}</span>
+      </div>
+    </button>`;
+  }).join('') || `<div class="empty"><div class="empty-title">没有符合条件的事件</div></div>`;
+}
+
+/* ---------- 渲染：事件详情 ---------- */
+function renderEventDetail(id){
+  const e = eventById(id); if(!e) return;
+  const list = eventEntries(id);
+  const t = sum(list);
+  const peopleCount = new Set(list.map(x=>x.personId)).size;
+  $('#eventDetailTitle').textContent = e.title;
+  $('#eventDetailMeta').textContent = `${e.type} · ${e.date}`;
+  $('#eventDetailTotal').textContent = money(t);
+  $('#eventDetailCount').textContent = `${dirLabel(e.direction)}礼 · ${peopleCount} 人 · ${list.length} 笔`;
+  $('#eventEntries').innerHTML = list.map(en=>{
+    const p = personById(en.personId);
+    return `<button class="row" data-open-record="${en.id}">
+      <span class="badge ${en.direction}">${dirLabel(en.direction)}</span>
+      <span class="row-main">
+        <span class="row-title">${esc(p?p.name:'未知')}</span>
+        <span class="row-sub">${(p?p.tags.join(' · '):'') || '未设置关系'}</span>
+      </span>
+      <span class="row-amount">${money(en.amount)}</span>
+    </button>`;
+  }).join('') || `<div class="empty"><div class="empty-title">还没有记录</div><div class="empty-sub">点上方「继续录入」开始记账</div></div>`;
+}
+
+/* ---------- 渲染：人员列表 ---------- */
+function personLast(id){
+  return entriesOf(id).sort(byDateDesc)[0] || null;
+}
+function renderPeople(){
+  const q = state.peopleQuery.trim().toLowerCase();
+  let list = PEOPLE.filter(p=>{
+    const okQ = !q || p.name.toLowerCase().includes(q) || (p.aliases||[]).some(a=>a.toLowerCase().includes(q)) || (p.pinyin||'').includes(q);
+    const okR = state.relationFilter==='all' || (p.tags||[]).includes(state.relationFilter);
+    return okQ && okR;
+  });
+  list.sort((a,b)=>{
+    const la = personLast(a.id), lb = personLast(b.id);
+    return ((lb?lb.date:'')||'').localeCompare((la?la.date:'')||'') || a.name.localeCompare(b.name,'zh');
+  });
+  $('#peopleList').innerHTML = list.map(p=>{
+    const last = personLast(p.id);
+    const tt = teamTotals(entriesOf(p.id));
+    return `<button class="row" data-open-person="${p.id}">
+      <span class="row-main">
+        <span class="row-title">${esc(p.name)} <span class="tags">${p.tags.join(' · ') || '未设置关系'}</span></span>
+        <span class="row-sub">${last?`最近：${last.date} ${dirLabel(last.direction)} ${money(last.amount)}`:'暂无往来'}</span>
+      </span>
+      <span class="row-amount">${signedMoney(tt.net)}</span>
+    </button>`;
+  }).join('') || `<div class="empty"><div class="empty-title">没有找到人员</div><div class="empty-sub">换个关键词试试</div></div>`;
+}
+
+/* ---------- 渲染：人员详情（还礼参考） ---------- */
+function renderPersonDetail(){
+  const id = state.personView.id;
+  const p = personById(id); if(!p) return;
+  $('#personName').textContent = p.name;
+  $('#personTags').textContent = p.tags.join(' · ') || '未设置关系';
+
+  const all = entriesOf(id).sort(byDateDesc);
+  const tt = teamTotals(all);
+  const lastIn = all.find(e=>e.direction==='in');
+  const lastOut = all.find(e=>e.direction==='out');
+  $('#refCard').innerHTML = `
+    <div class="ref-eyebrow">还礼参考</div>
+    <div class="ref-label">最近一次他送你</div>
+    <div class="ref-amount">${lastIn?money(lastIn.amount):'—'}</div>
+    <div class="ref-sub">${lastIn?`${lastIn.date} · ${esc(lastIn.eventTitle)}`:'暂无对方送你的记录'}</div>
+    <div class="ref-divider"></div>
+    <div class="ref-grid">
+      <div><span>你送他最近一次</span><b>${lastOut?money(lastOut.amount):'—'}</b><em>${lastOut?`${lastOut.date} · ${esc(lastOut.eventTitle)}`:'暂无'}</em></div>
+      <div><span>累计净额</span><b>${signedMoney(tt.net)}</b><em>收 ${money(tt.in)} · 送 ${money(tt.out)}</em></div>
+    </div>`;
+
+  $$('#personFilters .chip').forEach(c=>c.classList.toggle('active', c.dataset.pfilter===state.personView.filter));
+
+  const filtered = all.filter(e=>state.personView.filter==='all' || e.direction===state.personView.filter);
+  const visible = filtered.slice(0, state.personView.page*5);
+  $('#personListTitle').textContent = `往来记录（${filtered.length}）`;
+  $('#personEntries').innerHTML = visible.map(e=>`
+    <button class="row" data-open-record="${e.id}">
+      <span class="date-col">${mmdd(e.date)}</span>
+      <span class="badge ${e.direction}">${dirLabel(e.direction)}</span>
+      <span class="row-main">
+        <span class="row-title">${esc(e.eventTitle)}</span>
+        <span class="row-sub">${esc(e.type)} · ${e.date}</span>
+      </span>
+      <span class="row-amount">${money(e.amount)}</span>
+    </button>`).join('') || `<div class="empty"><div class="empty-title">暂无记录</div><div class="empty-sub">点右下角「记一笔」开始</div></div>`;
+
+  $('#loadMoreWrap').innerHTML = filtered.length > visible.length
+    ? `<button class="btn btn-secondary btn-block" id="loadMore">加载更多（${visible.length} / ${filtered.length}）</button>`
+    : (filtered.length ? `<div class="list-end">已全部展示 · 共 ${filtered.length} 条</div>` : '');
+
+  const lm = $('#loadMore');
+  if(lm) lm.addEventListener('click', ()=>{ state.personView.page++; renderPersonDetail(); }, {once:true});
+}
+
+/* ---------- 渲染：统计 ---------- */
+function barTop(v){ return 164 - (v/3000)*150; }
+function barPath(x,y,w,h,fill){
+  if(h<=0) return '';
+  const r = Math.min(4, w/2, h);
+  return `<path class="bar" d="M${x},${y+h} L${x},${y+r} Q${x},${y} ${x+r},${y} L${x+w-r},${y} Q${x+w},${y} ${x+w},${y+r} L${x+w},${y+h} Z" fill="${fill}" pointer-events="none"/>`;
+}
+function chartSVG(d){
+  const L=38,R=334,T=14,B=164,PLOT=B-T,MAX=3000,band=(R-L)/12,bw=8,gap=2;
+  let grid='';
+  for(let t=0;t<=3;t++){
+    const v=t*1000, y=B-(v/MAX)*PLOT;
+    grid += `<line x1="${L}" y1="${y}" x2="${R}" y2="${y}" stroke="var(--grid)" stroke-width="1"/>`;
+    grid += `<text x="${L-6}" y="${y+3}" text-anchor="end" class="axis-text">${v===0?'0':fmt(v)}</text>`;
+  }
+  let groups='', xlabels='';
+  for(let i=0;i<12;i++){
+    const cx=L+band*(i+0.5);
+    const inV=d.in[i], outV=d.out[i];
+    const x0=cx-(bw*2+gap)/2;
+    groups += `<g class="mgroup" data-i="${i}" data-cx="${cx}" tabindex="0" role="img"
+      aria-label="${i+1}月，收${inV}元，送${outV}元">
+      <rect class="hit" x="${L+band*i}" y="${T}" width="${band}" height="${PLOT}" fill="transparent"/>
+      ${barPath(x0,B-(inV/MAX)*PLOT,bw,(inV/MAX)*PLOT,'var(--blue)')}
+      ${barPath(x0+bw+gap,B-(outV/MAX)*PLOT,bw,(outV/MAX)*PLOT,'var(--orange)')}
+    </g>`;
+    xlabels += `<text x="${cx}" y="182" text-anchor="middle" class="axis-text">${i+1}</text>`;
+  }
+  return `<svg class="chart-svg" viewBox="0 0 340 208" role="img" aria-label="月度收送往来柱状图">
+    ${grid}
+    <line x1="${L}" y1="${B}" x2="${R}" y2="${B}" stroke="var(--axis)" stroke-width="1"/>
+    ${groups}
+    ${xlabels}
+  </svg>`;
+}
+function tableHTML(d){
+  const rows = d.in.map((v,i)=>`<tr><td>${i+1} 月</td><td>${fmt(v)}</td><td>${fmt(d.out[i])}</td><td>${fmt(v-d.out[i])}</td></tr>`).join('');
+  return `<table class="data-table">
+    <thead><tr><th>月份</th><th>收</th><th>送</th><th>净额</th></tr></thead>
+    <tbody>${rows}</tbody></table>`;
+}
+function renderStats(){
+  const y = state.statsYear, d = STATS[y];
+  const ti = d.in.reduce((a,b)=>a+b,0), to = d.out.reduce((a,b)=>a+b,0);
+  $('#kpiIn').textContent = money(ti);
+  $('#kpiOut').textContent = money(to);
+  $('#kpiNet').textContent = signedMoney(ti-to);
+  $('#kpiCount').textContent = `${d.count} 笔`;
+  $('#typeSub').textContent = `收 + 送总额 · ${y} 年`;
+  $$('#yearSwitch button').forEach(b=>b.classList.toggle('active', Number(b.dataset.year)===y));
+  $('#tableToggle').textContent = state.statsTable ? '图表' : '表格';
+
+  if(state.statsTable){
+    $('#chartArea').innerHTML = tableHTML(d);
+  }else{
+    $('#chartArea').innerHTML = `<div class="chart-wrap" id="chartWrap">${chartSVG(d)}<div class="tooltip" id="chartTooltip"></div></div>`;
+    attachChart(d);
+  }
+  $('#typeList').innerHTML = d.types.map(([name,val])=>{
+    const max = d.types[0][1] || 1;
+    return `<div class="type-row">
+      <div class="tr-head"><span>${name}</span><b>${money(val)}</b></div>
+      <div class="type-track"><div class="type-fill" style="width:${Math.max(1,val/max*100)}%"></div></div>
+    </div>`;
+  }).join('');
+
+  let peak = 0;
+  for(let i=1;i<12;i++){ if((d.in[i]+d.out[i])>(d.in[peak]+d.out[peak])) peak=i; }
+  $('#chartSummary').textContent = `${peak+1} 月往来最高：收 ${money(d.in[peak])} · 送 ${money(d.out[peak])}`;
+}
+function attachChart(d){
+  const svg = $('.chart-svg'); if(!svg) return;
+  const tip = $('#chartTooltip');
+  const wrap = $('#chartWrap');
+  const rect0 = svg.getBoundingClientRect();
+  const height = rect0.height || 208;
+  const width = rect0.width || 326;
+  $$('.mgroup', svg).forEach(g=>{
+    const i = Number(g.dataset.i);
+    const cx = Number(g.dataset.cx);
+    const show = ()=>{
+      const inV=d.in[i], outV=d.out[i];
+      tip.innerHTML = `<div class="tt-month">${i+1} 月</div>
+        <div class="tt-row"><span class="tt-key" style="background:var(--blue)"></span>收<b>${money(inV)}</b></div>
+        <div class="tt-row"><span class="tt-key" style="background:var(--orange)"></span>送<b>${money(outV)}</b></div>`;
+      const left = Math.max(70, Math.min(width-70, (cx/340)*width));
+      const topY = Math.min(barTop(inV), barTop(outV));
+      tip.style.left = left + 'px';
+      tip.style.top = Math.max(64, (topY/208)*height - 8) + 'px';
+      tip.classList.add('show');
+    };
+    const hide = ()=>tip.classList.remove('show');
+    g.addEventListener('mouseenter', show);
+    g.addEventListener('mouseleave', hide);
+    g.addEventListener('focus', show);
+    g.addEventListener('blur', hide);
+    g.addEventListener('click', ev=>{ ev.stopPropagation(); show(); });
+  });
+  svg.addEventListener('click', ()=>tip.classList.remove('show'));
+}
+
+/* ---------- 快速录入 ---------- */
+function updateEntryHeader(){
+  const ctx = state.entryCtx; if(!ctx) return;
+  const ev = eventById(ctx.eventId); if(!ev) return;
+  const list = eventEntries(ev.id);
+  const peopleCount = new Set(list.map(e=>e.personId)).size;
+  $('#entryEventTitle').textContent = ev.title;
+  $('#entryMeta').textContent = `${dirLabel(ev.direction)} · ${peopleCount} 人 · 合计 ${money(sum(list))}`;
+  const badge = $('#entryDir');
+  badge.className = 'badge ' + ev.direction;
+  badge.textContent = dirLabel(ev.direction);
+}
+function openEntry(eventId, personId, replaceTop=false){
+  const ev = eventById(eventId); if(!ev) return;
+  const p = personId ? personById(personId) : null;
+  state.entryCtx = {eventId, personId: personId||null};
+  state.draft = {name:p?p.name:'', personId:p?p.id:null, amount:'', forceNew:false};
+  state.lastAdded = null;
+  const input = $('#nameInput');
+  input.value = p?p.name:'';
+  $('#amountDisplay').innerHTML = '<span class="cur">¥</span>0';
+  $('#itemInput').value = '';
+  $('#noteInput').value = '';
+  $('#optionalFields').hidden = true;
+  $('#optionalArrow').textContent = '▾';
+  $('#recentStrip').hidden = true;
+  $('#suggestions').innerHTML = '';
+  updateEntryHeader();
+  updateSaveState();
+  if(replaceTop){
+    state.stack[state.stack.length-1] = 'entry';
+    showScreen('entry');
+  }else{
+    push('entry');
+  }
+  setTimeout(()=>input.focus(), 260);
+}
+function renderSuggestions(q){
+  const box = $('#suggestions');
+  if(!q){ box.innerHTML=''; return; }
+  const ql = q.toLowerCase();
+  const matches = PEOPLE.filter(p=>
+    p.name.includes(q) || (p.aliases||[]).some(a=>a.includes(q)) || (p.pinyin||'').includes(ql)
+  ).slice(0,3);
+  let html = matches.map(p=>
+    `<button class="suggestion" data-pick-person="${p.id}">${esc(p.name)}<span class="s-tag">${p.tags.join(' · ')||'未设置关系'}</span></button>`
+  ).join('');
+  if(!matches.some(p=>p.name===q)) html += `<button class="suggestion s-new" data-new-person="${esc(q)}">＋ 新建 “${esc(q)}”</button>`;
+  box.innerHTML = html;
+}
+function updateAmountUI(){
+  const a = state.draft.amount;
+  let text = '0';
+  if(a){
+    const parts = a.split('.');
+    text = (parts[0]?fmt(Number(parts[0])):'0') + (a.includes('.') ? '.' + (parts[1]||'') : '');
+  }
+  $('#amountDisplay').innerHTML = `<span class="cur">¥</span>${text}`;
+  updateSaveState();
+}
+function updateSaveState(){
+  const ok = state.draft.name.trim() !== '' && parseFloat(state.draft.amount||'0') > 0;
+  $('#saveBtn').disabled = !ok;
+}
+function pressKey(k){
+  let a = state.draft.amount || '';
+  if(k==='back'){ a = a.slice(0,-1); }
+  else if(k==='.'){
+    if(!a) a = '0.';
+    else if(!a.includes('.')) a += '.';
+  }else{
+    if(a.includes('.') && a.split('.')[1].length>=2) return;
+    const digits = a.replace(/[^0-9]/g,'');
+    if(digits.length>=8) return;
+    if(a==='0') a = k;
+    else a += k;
+  }
+  state.draft.amount = a;
+  updateAmountUI();
+}
+function createPerson(name){
+  const p = {id:'p'+Date.now()+Math.floor(Math.random()*1000), name, aliases:[], tags:[], pinyin:name.toLowerCase()};
+  PEOPLE.push(p);
+  return p;
+}
+function saveEntry(){
+  const name = $('#nameInput').value.trim();
+  const amount = Math.round(parseFloat(state.draft.amount||'0')*100)/100;
+  if(!name){ showToast('请先填写姓名'); return; }
+  if(!(amount>0)){ showToast('请填写金额'); return; }
+
+  let person;
+  if(state.draft.personId){ person = personById(state.draft.personId); }
+  if(!person && !state.draft.forceNew){ person = PEOPLE.find(p=>p.name===name); }
+  if(!person){ person = createPerson(name); }
+
+  const dup = !state.draft.forceNew && state.lastSave &&
+    state.lastSave.personId===person.id && state.lastSave.amount===amount &&
+    (Date.now()-state.lastSave.time) < 30000;
+  if(dup){
+    showDialog({
+      title:'疑似重复记录',
+      bodyHTML:`<p>刚刚已经记过「${esc(person.name)} · ${money(amount)}」。还要再记一笔吗？</p>`,
+      confirmText:'仍然保存',
+      onConfirm:()=>commitSave(person, amount)
+    });
+  }else{
+    commitSave(person, amount);
+  }
+}
+function commitSave(person, amount){
+  const ev = eventById(state.entryCtx.eventId);
+  const entry = {
+    id:'x'+(++ENTRY_SEQ)+'-'+Date.now(),
+    personId:person.id, eventId:ev.id, eventTitle:ev.title, type:ev.type,
+    direction:ev.direction, amount, date:TODAY
+  };
+  entries.push(entry);
+  state.lastAdded = entry;
+  state.lastSave = {personId:person.id, amount, time:Date.now()};
+  updateEntryHeader();
+
+  $('#recentStrip').hidden = false;
+  $('#recentStrip').innerHTML = `<span>刚刚：${esc(person.name)} ${money(amount)}</span><button id="undoBtn">撤销</button>`;
+  $('#undoBtn').addEventListener('click', undoLast, {once:true});
+
+  const input = $('#nameInput');
+  input.value = '';
+  state.draft = {name:'', personId:null, amount:'', forceNew:false};
+  $('#itemInput').value = '';
+  $('#noteInput').value = '';
+  $('#suggestions').innerHTML = '';
+  $('#optionalFields').hidden = true;
+  $('#optionalArrow').textContent = '▾';
+  updateAmountUI();
+  input.focus();
+
+  showToast(`已保存：${person.name} ${money(amount)}`, '撤销', undoLast, 5000);
+}
+function undoLast(){
+  const e = state.lastAdded; if(!e) return;
+  const i = entries.findIndex(x=>x.id===e.id);
+  if(i>=0) entries.splice(i,1);
+  state.lastAdded = null;
+  state.lastSave = null;
+  updateEntryHeader();
+  $('#recentStrip').hidden = true;
+  const p = personById(e.personId);
+  if(p){
+    $('#nameInput').value = p.name;
+    state.draft.name = p.name;
+    state.draft.personId = p.id;
+    state.draft.amount = String(e.amount);
+    updateAmountUI();
+  }
+  hideToast();
+  showToast('已撤销');
+}
+
+/* ---------- 弹层 ---------- */
+function openSheet(html){
+  $('#sheetBody').innerHTML = html;
+  $('#sheetBackdrop').classList.add('show');
+  $('#sheet').classList.add('show');
+}
+function closeSheet(){
+  $('#sheetBackdrop').classList.remove('show');
+  $('#sheet').classList.remove('show');
+}
+function openRecordSheet(entryId){
+  const e = entries.find(x=>x.id===entryId); if(!e) return;
+  const p = personById(e.personId);
+  openSheet(`
+    <div class="grabber"></div>
+    <div class="sheet-title">${esc(e.eventTitle)}</div>
+    <div class="sheet-sub">${e.date} · ${esc(p?p.name:'未知')} · ${dirLabel(e.direction)} ${money(e.amount)} · ${esc(e.type)}</div>
+    <div class="sheet-actions">
+      <button class="btn btn-secondary" data-sheet-edit="${e.id}">编辑</button>
+      <button class="btn btn-danger" data-sheet-delete="${e.id}">删除</button>
+    </div>
+    <button class="sheet-cancel" data-sheet-close>取消</button>
+  `);
+}
+function openEventPicker(direction, personId){
+  const p = personId ? personById(personId) : null;
+  const dirText = direction==='in' ? '收礼' : direction==='out' ? '送礼' : '';
+  const list = EVENTS
+    .filter(ev=>!direction || ev.direction===direction)
+    .sort((a,b)=>b.date.localeCompare(a.date));
+  const items = list.map(ev=>{
+    const es = eventEntries(ev.id);
+    const peopleCount = new Set(es.map(x=>x.personId)).size;
+    return `<button class="sheet-item" data-pick-event="${ev.id}" data-person="${personId||''}">
+      <span class="si-title"><span>${esc(ev.title)}</span><span class="badge ${ev.direction}">${dirLabel(ev.direction)}</span></span>
+      <small>${ev.date} · ${esc(ev.type)} · ${peopleCount} 人 · ${money(sum(es))}</small>
+    </button>`;
+  }).join('');
+  openSheet(`
+    <div class="grabber"></div>
+    <div class="sheet-title">选择事件</div>
+    <div class="sheet-sub">${p ? `为 ${esc(p.name)} 记一笔` : (dirText ? `正在${dirText}，先选择所属事件` : '选择这笔记录所属的事件')}</div>
+    <div class="sheet-list">
+      <button class="sheet-item sheet-item-new" data-new-event="${direction||''}" data-person="${personId||''}">＋ 新建${dirText||''}事件<small>从空白事件开始记录</small></button>
+      ${items || `<div class="empty" style="padding:12px 4px"><div class="empty-sub">还没有${dirText||''}事件</div></div>`}
+    </div>
+    <button class="sheet-cancel" data-sheet-close>取消</button>
+  `);
+}
+
+function startQuickEntry(direction, personId){
+  const hasEvent = EVENTS.some(ev=>ev.direction===direction);
+  if(!hasEvent){ openEventCreate(direction, personId); return; }
+  openEventPicker(direction, personId);
+}
+
+function openEventCreate(direction, personId){
+  state.createCtx = {
+    direction: direction || (personId ? 'out' : 'in'),
+    personId: personId || null
+  };
+  state.createType = '婚嫁';
+  $$('#createDirection button').forEach(b=>b.classList.toggle('active', b.dataset.dir===state.createCtx.direction));
+  $('#eventTitleInput').value = '';
+  $('#eventDateInput').value = TODAY;
+  $('#eventLocationInput').value = '';
+  $$('#typeChips .type-chip').forEach(c=>c.classList.toggle('active', c.dataset.type==='婚嫁'));
+  updateCreateState();
+  push('eventCreate');
+  setTimeout(()=>$('#eventTitleInput').focus(), 260);
+}
+
+function updateCreateState(){
+  $('#createEventBtn').disabled = $('#eventTitleInput').value.trim()==='';
+}
+
+function createEventAndStart(){
+  const title = $('#eventTitleInput').value.trim();
+  if(!title){ showToast('请填写事件名称'); return; }
+  const ev = {
+    id:'e'+(++EVENT_SEQ),
+    title,
+    type: state.createType || '其他',
+    date: $('#eventDateInput').value || TODAY,
+    direction: state.createCtx.direction,
+    location: $('#eventLocationInput').value.trim()
+  };
+  EVENTS.push(ev);
+  const pid = state.createCtx.personId;
+  openEntry(ev.id, pid, true);
+}
+function deleteEntryWithUndo(entryId){
+  const i = entries.findIndex(x=>x.id===entryId);
+  if(i<0) return;
+  const removed = entries.splice(i,1)[0];
+  closeSheet();
+  refresh(state.stack[state.stack.length-1]);
+  showToast('已删除 1 条记录', '撤销', ()=>{
+    entries.splice(i,0,removed);
+    refresh(state.stack[state.stack.length-1]);
+    showToast('已恢复');
+  }, 5000);
+}
+
+let dialogConfirm = null;
+function showDialog({title, bodyHTML, confirmText='确定', cancelText='取消', danger=false, onConfirm=null}){
+  $('#dialogTitle').textContent = title;
+  $('#dialogBody').innerHTML = bodyHTML || '<p></p>';
+  const ok = $('#dialogOk');
+  ok.textContent = confirmText;
+  ok.className = 'btn ' + (danger ? 'btn-danger' : 'btn-primary');
+  $('#dialogCancel').textContent = cancelText;
+  dialogConfirm = onConfirm;
+  $('#dialogBg').classList.add('show');
+  $('#dialog').classList.add('show');
+}
+function closeDialog(){
+  $('#dialogBg').classList.remove('show');
+  $('#dialog').classList.remove('show');
+  dialogConfirm = null;
+}
+
+let toastTimer = null;
+function showToast(msg, actionLabel, onAction, ms=3200){
+  const t = $('#toast');
+  t.replaceChildren();
+  const span = document.createElement('span');
+  span.textContent = msg;
+  t.appendChild(span);
+  if(actionLabel){
+    const b = document.createElement('button');
+    b.textContent = actionLabel;
+    b.addEventListener('click', ()=>{ hideToast(); onAction && onAction(); }, {once:true});
+    t.appendChild(b);
+  }
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, ms);
+}
+function hideToast(){
+  $('#toast').classList.remove('show');
+  clearTimeout(toastTimer);
+}
+
+/* ---------- 全局事件绑定 ---------- */
+$$('.tab').forEach(b=>b.addEventListener('click', ()=>goTab(b.dataset.tab)));
+$$('[data-back]').forEach(b=>b.addEventListener('click', back));
+document.addEventListener('keydown', e=>{
+  if(e.key!=='Escape') return;
+  if($('#sheet').classList.contains('show')){ closeSheet(); return; }
+  if($('#dialog').classList.contains('show')){ closeDialog(); return; }
+  back();
+});
+
+/* 首页 */
+$('#homeSearch').addEventListener('click', ()=>showToast('全局搜索（原型未展开）'));
+$('#reminderCard').addEventListener('click', ()=>{
+  state.eventId='e1'; renderEventDetail('e1'); push('eventDetail');
+});
+$('#homeOverview').addEventListener('click', ()=>goTab('stats'));
+$$('[data-action]').forEach(b=>b.addEventListener('click', ()=>{
+  const direction = b.dataset.action==='entry-in' ? 'in' : 'out';
+  startQuickEntry(direction, null);
+}));
+$('#homeRecent').addEventListener('click', e=>{
+  const row = e.target.closest('[data-open-person]');
+  if(row) openPerson(row.dataset.openPerson);
+});
+
+/* 事件 */
+$('#eventNew').addEventListener('click', ()=>openEventCreate('in', null));
+$('#eventFilters').addEventListener('click', e=>{
+  const c = e.target.closest('[data-efilter]'); if(!c) return;
+  state.eventFilter = c.dataset.efilter;
+  $$('#eventFilters .chip').forEach(x=>x.classList.toggle('active', x===c));
+  renderEvents();
+});
+$('#eventList').addEventListener('click', e=>{
+  const c = e.target.closest('[data-open-event]');
+  if(c){ state.eventId=c.dataset.openEvent; push('eventDetail'); }
+});
+$('#eventContinue').addEventListener('click', ()=>openEntry(state.eventId));
+$('#eventEdit').addEventListener('click', ()=>showToast('编辑事件（原型未展开）'));
+$('#eventEntries').addEventListener('click', e=>{
+  const r = e.target.closest('[data-open-record]');
+  if(r) openRecordSheet(r.dataset.openRecord);
+});
+
+/* 人员 */
+$('#personNew').addEventListener('click', ()=>showToast('新建人员（原型未展开）'));
+$('#peopleSearch').addEventListener('input', e=>{ state.peopleQuery=e.target.value; renderPeople(); });
+$('#peopleFilters').addEventListener('click', e=>{
+  const c = e.target.closest('[data-rfilter]'); if(!c) return;
+  state.relationFilter = c.dataset.rfilter;
+  $$('#peopleFilters .chip').forEach(x=>x.classList.toggle('active', x===c));
+  renderPeople();
+});
+$('#peopleList').addEventListener('click', e=>{
+  const r = e.target.closest('[data-open-person]');
+  if(r) openPerson(r.dataset.openPerson);
+});
+$('#personEdit').addEventListener('click', ()=>showToast('编辑人员（原型未展开）'));
+$('#personFilters').addEventListener('click', e=>{
+  const c = e.target.closest('[data-pfilter]'); if(!c) return;
+  state.personView.filter = c.dataset.pfilter;
+  state.personView.page = 1;
+  renderPersonDetail();
+});
+$('#personEntries').addEventListener('click', e=>{
+  const r = e.target.closest('[data-open-record]');
+  if(r) openRecordSheet(r.dataset.openRecord);
+});
+$('#personAdd').addEventListener('click', ()=>openEventPicker(null, state.personView.id));
+
+function openPerson(id){
+  state.personView = {id, filter:'all', page:1};
+  push('personDetail');
+}
+
+/* 新建事件 */
+$('#eventTitleInput').addEventListener('input', updateCreateState);
+$('#createDirection').addEventListener('click', e=>{
+  const b = e.target.closest('[data-dir]'); if(!b) return;
+  state.createCtx.direction = b.dataset.dir;
+  $$('#createDirection button').forEach(x=>x.classList.toggle('active', x===b));
+});
+$('#typeChips').addEventListener('click', e=>{
+  const c = e.target.closest('[data-type]'); if(!c) return;
+  state.createType = c.dataset.type;
+  $$('#typeChips .type-chip').forEach(x=>x.classList.toggle('active', x===c));
+});
+$('#createEventBtn').addEventListener('click', createEventAndStart);
+
+/* 快速录入 */
+$('#nameInput').addEventListener('input', e=>{
+  const v = e.target.value;
+  state.draft.name = v;
+  if(state.draft.personId){
+    const p = personById(state.draft.personId);
+    if(!p || p.name !== v){ state.draft.personId = null; state.draft.forceNew = false; }
+  }
+  renderSuggestions(v);
+  updateSaveState();
+});
+$('#suggestions').addEventListener('click', e=>{
+  const pick = e.target.closest('[data-pick-person]');
+  const add = e.target.closest('[data-new-person]');
+  if(pick){
+    const p = personById(pick.dataset.pickPerson);
+    state.draft.personId = p.id;
+    state.draft.forceNew = false;
+    state.draft.name = p.name;
+    $('#nameInput').value = p.name;
+    $('#suggestions').innerHTML = '';
+    updateSaveState();
+  }else if(add){
+    const name = add.dataset.newPerson;
+    state.draft.personId = null;
+    state.draft.forceNew = true;
+    state.draft.name = name;
+    $('#nameInput').value = name;
+    $('#suggestions').innerHTML = '';
+    updateSaveState();
+  }
+});
+$('#keypad').addEventListener('click', e=>{
+  const k = e.target.closest('[data-key]'); if(!k) return;
+  pressKey(k.dataset.key);
+});
+$('#amountChips').addEventListener('click', e=>{
+  const c = e.target.closest('[data-amount]'); if(!c) return;
+  state.draft.amount = c.dataset.amount;
+  updateAmountUI();
+});
+$('#optionalToggle').addEventListener('click', ()=>{
+  const f = $('#optionalFields');
+  f.hidden = !f.hidden;
+  $('#optionalArrow').textContent = f.hidden ? '▾' : '▴';
+});
+$('#saveBtn').addEventListener('click', saveEntry);
+
+/* 统计 */
+$('#yearSwitch').addEventListener('click', e=>{
+  const b = e.target.closest('[data-year]'); if(!b) return;
+  state.statsYear = Number(b.dataset.year);
+  renderStats();
+});
+$('#tableToggle').addEventListener('click', ()=>{
+  state.statsTable = !state.statsTable;
+  renderStats();
+});
+
+/* 设置 */
+$('#fontSeg').addEventListener('click', e=>{
+  const b = e.target.closest('[data-fs]'); if(!b) return;
+  document.documentElement.style.fontSize = b.dataset.fs;
+  $$('#fontSeg button').forEach(x=>x.classList.toggle('active', x===b));
+  showToast('字号已调整');
+});
+$('#recorderToggle').addEventListener('change', e=>{
+  showToast(e.target.checked ? '已开启「记账人」字段' : '已关闭「记账人」字段');
+});
+$('#lockToggle').addEventListener('change', e=>{
+  showToast(e.target.checked ? '已开启应用锁（原型演示）' : '已关闭应用锁');
+});
+$$('[data-toast]').forEach(b=>b.addEventListener('click', ()=>showToast(b.dataset.toast)));
+$('#openBackup').addEventListener('click', ()=>push('backup'));
+
+/* 备份 */
+$('#exportJson').addEventListener('click', ()=>{
+  showToast('正在生成备份…', null, null, 1200);
+  setTimeout(()=>showToast('已生成 backup-2026-11-26.json（演示）'), 900);
+});
+$('#exportCsv').addEventListener('click', ()=>{
+  showToast('正在导出表格…', null, null, 1200);
+  setTimeout(()=>showToast('已生成 人情往来.csv（演示）'), 900);
+});
+$('#snapshotBtn').addEventListener('click', ()=>showToast('共 7 份自动快照（原型未展开）'));
+$('#importBtn').addEventListener('click', ()=>{
+  const counts = {p:PEOPLE.length, e:EVENTS.length, r:entries.length};
+  showDialog({
+    title:'从备份恢复',
+    bodyHTML:`
+      <div class="backup-preview">
+        <div><b>${counts.p}</b><span>人</span></div>
+        <div><b>${counts.e}</b><span>事件</span></div>
+        <div><b>${counts.r}</b><span>条记录</span></div>
+      </div>
+      <div class="radio-list">
+        <label><input type="radio" name="strategy" value="merge" checked>合并到现有数据<small>推荐：保留当前数据，按 id 合并</small></label>
+        <label><input type="radio" name="strategy" value="replace">覆盖现有数据<small>先清空，再完全按备份恢复</small></label>
+      </div>`,
+    confirmText:'开始恢复',
+    onConfirm:()=>{ closeDialog(); showToast('恢复完成（原型演示）'); }
+  });
+});
+
+/* 弹层按钮 */
+$('#sheetBackdrop').addEventListener('click', closeSheet);
+$('#sheetBody').addEventListener('click', e=>{
+  if(e.target.closest('[data-sheet-close]')){ closeSheet(); return; }
+
+  const nw = e.target.closest('[data-new-event]');
+  if(nw){
+    const dir = nw.dataset.newEvent || null;
+    const pid = nw.dataset.person || null;
+    closeSheet();
+    openEventCreate(dir, pid);
+    return;
+  }
+
+  const pick = e.target.closest('[data-pick-event]');
+  if(pick){
+    const evId = pick.dataset.pickEvent, pid = pick.dataset.person;
+    closeSheet();
+    openEntry(evId, pid);
+    return;
+  }
+  const del = e.target.closest('[data-sheet-delete]');
+  if(del){
+    const entry = entries.find(x=>x.id===del.dataset.sheetDelete);
+    showDialog({
+      title:'删除这条记录？',
+      bodyHTML:`<p>${esc(entry?entry.eventTitle:'')} · ${entry?money(entry.amount):''}</p><p style="margin-top:6px;color:var(--muted)">删除后可在 5 秒内撤销，也会进入回收站。</p>`,
+      confirmText:'删除',
+      danger:true,
+      onConfirm:()=>{ closeDialog(); deleteEntryWithUndo(del.dataset.sheetDelete); }
+    });
+    return;
+  }
+  const edit = e.target.closest('[data-sheet-edit]');
+  if(edit){ closeSheet(); showToast('编辑记录（原型未展开）'); }
+});
+
+/* 对话框 */
+$('#dialogCancel').addEventListener('click', closeDialog);
+$('#dialogBg').addEventListener('click', closeDialog);
+$('#dialogOk').addEventListener('click', ()=>{ const fn = dialogConfirm; closeDialog(); if(fn) fn(); });
+
+/* 启动 */
+showScreen('home');
+/* 深链：#stats / #events / #people / #settings / #backup / #person=p1 / #event=e2 / #entry=e2 */
+(function initFromHash(){
+  const h = location.hash.replace(/^#/,'');
+  if(!h) return;
+  const [k,v] = h.split('=');
+  if(k==='stats' || k==='events' || k==='people' || k==='settings'){ goTab(k); }
+  else if(k==='backup'){ push('backup'); }
+  else if(k==='person' && personById(v)){ openPerson(v); }
+  else if(k==='event' && eventById(v)){ state.eventId=v; push('eventDetail'); }
+  else if(k==='entry' && eventById(v)){ openEntry(v); }
+  else if(k==='create'){ openEventCreate(v||'in', null); }
+  else if(k==='picker'){ startQuickEntry(v==='out'?'out':'in', null); }
+})();
+</script>
+</body>
+</html>
