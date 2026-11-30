@@ -1,67 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 前景留空：完整插画作为背景层，避免自适应裁切时主体被二次缩放。 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
-    android:viewportWidth="512"
-    android:viewportHeight="512">
-
-    <!-- 电路走线 -->
-    <path android:pathData="M44,340 L84,340 L112,312" android:strokeColor="#C835E0FF" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="@android:color/transparent" /><path android:pathData="M468,120 L432,120 L404,148" android:strokeColor="#C835E0FF" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="@android:color/transparent" /><path android:pathData="M446,414 L418,414 L400,396" android:strokeColor="#C835E0FF" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="@android:color/transparent" /><path android:pathData="M68,164 L96,164 L116,184" android:strokeColor="#C835E0FF" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="@android:color/transparent" />
-    <path android:pathData="M50,340 A6,6 0 1 1 38,340 A6,6 0 1 1 50,340 Z" android:fillColor="#F07FF3FF" /><path android:pathData="M118,312 A6,6 0 1 1 106,312 A6,6 0 1 1 118,312 Z" android:fillColor="#F07FF3FF" /><path android:pathData="M474,120 A6,6 0 1 1 462,120 A6,6 0 1 1 474,120 Z" android:fillColor="#F07FF3FF" /><path android:pathData="M410,148 A6,6 0 1 1 398,148 A6,6 0 1 1 410,148 Z" android:fillColor="#F07FF3FF" /><path android:pathData="M452,414 A6,6 0 1 1 440,414 A6,6 0 1 1 452,414 Z" android:fillColor="#F07FF3FF" /><path android:pathData="M406,396 A6,6 0 1 1 394,396 A6,6 0 1 1 406,396 Z" android:fillColor="#F07FF3FF" /><path android:pathData="M74,164 A6,6 0 1 1 62,164 A6,6 0 1 1 74,164 Z" android:fillColor="#F07FF3FF" /><path android:pathData="M122,184 A6,6 0 1 1 110,184 A6,6 0 1 1 122,184 Z" android:fillColor="#F07FF3FF" /><path android:pathData="M90,340 A6,6 0 1 1 78,340 A6,6 0 1 1 90,340 Z" android:fillColor="#F07FF3FF" /><path android:pathData="M438,120 A6,6 0 1 1 426,120 A6,6 0 1 1 438,120 Z" android:fillColor="#F07FF3FF" />
-
-    <!-- 账本封面 -->
-    <path android:pathData="M148,86 H364 A40,40 0 0 1 404,126 V386 A40,40 0 0 1 364,426 H148 A40,40 0 0 1 108,386 V126 A40,40 0 0 1 148,86 Z"
-        android:strokeColor="#EB35E0FF" android:strokeWidth="5">
-        <aapt:attr name="android:fillColor">
-            <gradient android:type="linear" android:startX="108" android:startY="86" android:endX="404" android:endY="426">
-                <item android:color="#FF0D4050" android:offset="0" />
-                <item android:color="#FF061E2A" android:offset="1" />
-            </gradient>
-        </aapt:attr>
-    </path>
-    <path android:pathData="M151,96 H361 A33,33 0 0 1 394,129 V383 A33,33 0 0 1 361,416 H151 A33,33 0 0 1 118,383 V129 A33,33 0 0 1 151,96 Z"
-        android:strokeColor="#3C35E0FF" android:strokeWidth="2"
-        android:fillColor="@android:color/transparent" />
-
-    <!-- 书脊 -->
-    <path android:pathData="M108,126 A40,40 0 0 1 148,86 L172,86 L172,426 L148,426 A40,40 0 0 1 108,386 Z"
-        android:fillColor="#FF072634" />
-    <path android:pathData="M150,110 V402" android:strokeColor="#8A35E0FF" android:strokeWidth="3" />
-    <path android:pathData="M154,140 A4,4 0 1 1 146,140 A4,4 0 1 1 154,140 Z" android:fillColor="#E67FF3FF" /><path android:pathData="M154,206 A4,4 0 1 1 146,206 A4,4 0 1 1 154,206 Z" android:fillColor="#E67FF3FF" /><path android:pathData="M154,272 A4,4 0 1 1 146,272 A4,4 0 1 1 154,272 Z" android:fillColor="#E67FF3FF" /><path android:pathData="M154,338 A4,4 0 1 1 146,338 A4,4 0 1 1 154,338 Z" android:fillColor="#E67FF3FF" /><path android:pathData="M154,392 A4,4 0 1 1 146,392 A4,4 0 1 1 154,392 Z" android:fillColor="#E67FF3FF" />
-
-    <!-- 账页 -->
-    <path android:pathData="M188,106 H372 A16,16 0 0 1 388,122 V390 A16,16 0 0 1 372,406 H188 A16,16 0 0 1 172,390 V122 A16,16 0 0 1 188,106 Z"
-        android:strokeColor="#BE7FF3FF" android:strokeWidth="3">
-        <aapt:attr name="android:fillColor">
-            <gradient android:type="linear" android:startX="172" android:startY="106" android:endX="388" android:endY="406">
-                <item android:color="#FFEEFDFF" android:offset="0" />
-                <item android:color="#FFB2E9F6" android:offset="1" />
-            </gradient>
-        </aapt:attr>
-    </path>
-    <path android:pathData="M196,124 V388" android:strokeColor="#3735E0FF" android:strokeWidth="2" />
-
-    <!-- 账目行 -->
-    <path android:pathData="M220,150 H346 A6,6 0 0 1 352,156 V156 A6,6 0 0 1 346,162 H220 A6,6 0 0 1 214,156 V156 A6,6 0 0 1 220,150 Z" android:fillColor="#EB0A4D5E" /><path android:pathData="M365,151 H371 A3,3 0 0 1 374,154 V158 A3,3 0 0 1 371,161 H365 A3,3 0 0 1 362,158 V154 A3,3 0 0 1 365,151 Z" android:fillColor="#D235E0FF" /><path android:pathData="M220,192 H334 A6,6 0 0 1 340,198 V198 A6,6 0 0 1 334,204 H220 A6,6 0 0 1 214,198 V198 A6,6 0 0 1 220,192 Z" android:fillColor="#EB0A4D5E" /><path android:pathData="M353,193 H359 A3,3 0 0 1 362,196 V200 A3,3 0 0 1 359,203 H353 A3,3 0 0 1 350,200 V196 A3,3 0 0 1 353,193 Z" android:fillColor="#D235E0FF" /><path android:pathData="M220,234 H352 A6,6 0 0 1 358,240 V240 A6,6 0 0 1 352,246 H220 A6,6 0 0 1 214,240 V240 A6,6 0 0 1 220,234 Z" android:fillColor="#EB0A4D5E" /><path android:pathData="M371,235 H377 A3,3 0 0 1 380,238 V242 A3,3 0 0 1 377,245 H371 A3,3 0 0 1 368,242 V238 A3,3 0 0 1 371,235 Z" android:fillColor="#D235E0FF" /><path android:pathData="M220,276 H304 A6,6 0 0 1 310,282 V282 A6,6 0 0 1 304,288 H220 A6,6 0 0 1 214,282 V282 A6,6 0 0 1 220,276 Z" android:fillColor="#EB0A4D5E" /><path android:pathData="M323,277 H329 A3,3 0 0 1 332,280 V284 A3,3 0 0 1 329,287 H323 A3,3 0 0 1 320,284 V280 A3,3 0 0 1 323,277 Z" android:fillColor="#D235E0FF" /><path android:pathData="M220,318 H330 A6,6 0 0 1 336,324 V324 A6,6 0 0 1 330,330 H220 A6,6 0 0 1 214,324 V324 A6,6 0 0 1 220,318 Z" android:fillColor="#EB0A4D5E" /><path android:pathData="M349,319 H355 A3,3 0 0 1 358,322 V326 A3,3 0 0 1 355,329 H349 A3,3 0 0 1 346,326 V322 A3,3 0 0 1 349,319 Z" android:fillColor="#D235E0FF" /><path android:pathData="M217,366 H267 A3,3 0 0 1 270,369 V369 A3,3 0 0 1 267,372 H217 A3,3 0 0 1 214,369 V369 A3,3 0 0 1 217,366 Z" android:fillColor="#6E0A4D5E" /><path android:pathData="M217,382 H245 A3,3 0 0 1 248,385 V385 A3,3 0 0 1 245,388 H217 A3,3 0 0 1 214,385 V385 A3,3 0 0 1 217,382 Z" android:fillColor="#6E0A4D5E" />
-
-    <!-- 印章光晕 -->
-    <path android:pathData="M410,328 A72,72 0 1 1 266,328 A72,72 0 1 1 410,328 Z" android:fillColor="#14FFC146" />
-    <path android:pathData="M403,328 A65,65 0 1 1 273,328 A65,65 0 1 1 403,328 Z" android:fillColor="#1EFFC146" />
-
-    <!-- 金色礼印 -->
-    <path android:pathData="M398,328 A60,60 0 1 1 278,328 A60,60 0 1 1 398,328 Z" android:strokeColor="#FFF4C8" android:strokeWidth="4">
-        <aapt:attr name="android:fillColor">
-            <gradient android:type="radial" android:centerX="338" android:centerY="328" android:gradientRadius="60">
-                <item android:color="#FFFFE8A0" android:offset="0" />
-                <item android:color="#FFE08C10" android:offset="1" />
-            </gradient>
-        </aapt:attr>
-    </path>
-    <path android:pathData="M389,328 A51,51 0 1 1 287,328 A51,51 0 1 1 389,328 Z" android:strokeColor="#5A5A4000" android:strokeWidth="2"
-        android:fillColor="@android:color/transparent" />
-    <path android:pathData="M320.7692307692308 290.0Q323.3076923076923 293.3076923076923 327.7692307692308 299.7692307692308L321.0 303.46153846153845H334.0V312.9230769230769Q330.6923076923077 319.38461538461536 325.53846153846155 326.15384615384613V330.3076923076923L328.6923076923077 326.3076923076923Q334.0769230769231 329.9230769230769 340.6153846153846 334.9230769230769L334.0 342.6153846153846Q329.0769230769231 338.15384615384613 325.53846153846155 335.0769230769231V366.0H315.15384615384613V338.0769230769231Q309.6153846153846 343.7692307692308 302.8461538461538 349.6923076923077Q301.0769230769231 342.38461538461536 299.38461538461536 337.0769230769231Q314.8461538461538 324.3076923076923 321.2307692307692 313.6923076923077H302.53846153846155V303.46153846153845H317.6153846153846Q314.7692307692308 298.6923076923077 311.8461538461538 294.53846153846155ZM365.8461538461538 337.0769230769231Q370.38461538461536 339.15384615384613 376.61538461538464 341.3076923076923Q375.15384615384613 351.15384615384613 373.0769230769231 357.46153846153845Q371.0 364.38461538461536 361.0 364.38461538461536H353.0769230769231Q342.53846153846155 364.38461538461536 342.53846153846155 353.6923076923077V291.38461538461536H353.15384615384613V351.0Q353.15384615384613 355.0 356.9230769230769 355.0H358.9230769230769Q363.0 355.0 363.7692307692308 351.7692307692308Q365.15384615384613 344.38461538461536 365.8461538461538 337.0769230769231Z" android:fillColor="#FF531A08" />
-
-    <!-- 顶部高光 -->
-    <path android:pathData="M136,100 H376 A8,8 0 0 1 384,108 V108 A8,8 0 0 1 376,116 H136 A8,8 0 0 1 128,108 V108 A8,8 0 0 1 136,100 Z" android:fillColor="#267FF3FF" />
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M0,0H108V108H0Z" />
 </vector>
