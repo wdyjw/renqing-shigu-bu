@@ -1,6 +1,7 @@
 package com.renqingshigu.app.core.backup
 
 import android.content.Context
+import com.renqingshigu.app.core.security.LocalCrypto
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -9,12 +10,15 @@ import java.util.Locale
 /**
  * 应用私有目录里的自动快照。用户看不到，也不会进入云同步；
  * 导入前会额外写一份 pre-import 快照用于回滚。
+ *
+ * 快照内容用本机 Keystore 派生的密钥加密；用户主动导出的 JSON/CSV 仍是明文。
  */
 class BackupStorage(
     context: Context,
     rootDir: File = File(context.filesDir, "backups")
 ) {
 
+    private val appContext = context.applicationContext
     private val dir = rootDir.apply { mkdirs() }
     private val nameFormat = SimpleDateFormat("yyyyMMdd-HHmmss-SSS", Locale.US)
 
@@ -24,7 +28,7 @@ class BackupStorage(
         val target = File(dir, name)
         val temp = File(dir, "$name.tmp")
 
-        temp.writeText(json, Charsets.UTF_8)
+        temp.writeText(LocalCrypto.encryptText(appContext, json), Charsets.UTF_8)
         if (!temp.renameTo(target)) {
             temp.delete()
             throw BackupException("无法写入快照文件")
@@ -44,8 +48,9 @@ class BackupStorage(
     fun read(fileName: String): String {
         val file = resolve(fileName)
         if (!file.isFile) throw BackupException("快照不存在或已被删除")
-        return runCatching { file.readText(Charsets.UTF_8) }
-            .getOrElse { throw BackupException("读取快照失败：${it.message ?: "未知错误"}") }
+        return runCatching {
+            LocalCrypto.decryptText(appContext, file.readText(Charsets.UTF_8))
+        }.getOrElse { throw BackupException("读取快照失败：${it.message ?: "未知错误"}") }
     }
 
     fun prune() {

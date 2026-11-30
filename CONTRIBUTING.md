@@ -25,6 +25,7 @@
 4. 删除一律软删除（`deleted_at`），回收站恢复依赖这一点。
 5. 新增数据库字段必须提供 Room Migration 和迁移测试，禁止 `fallbackToDestructiveMigration`。
 6. 用户可见文案用中文，面向长辈：少术语、句子短、按钮大。
+7. 本地落盘数据必须加密：数据库走 SQLCipher；自动快照通过 `BackupStorage` 写入，不得直接写明文 JSON；禁止把密钥、口令或账本内容打进日志。用户主动导出的 JSON / CSV 允许明文，但界面要提示妥善保管。
 
 ## 代码风格
 

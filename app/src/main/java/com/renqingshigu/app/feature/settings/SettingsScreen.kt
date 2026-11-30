@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.renqingshigu.app.BuildConfig
 import com.renqingshigu.app.core.data.SampleData
 import com.renqingshigu.app.ui.components.ScreenHeader
 import com.renqingshigu.app.ui.rememberLedgerRepository
@@ -189,20 +190,14 @@ fun SettingsScreen(
                 Column(Modifier.padding(16.dp)) {
                     Text("关于", style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.height(6.dp))
-                    Text("人情世故簿 v0.1.0", fontSize = 13.sp)
+                    Text("人情世故簿 v${BuildConfig.VERSION_NAME}", fontSize = 13.sp)
                     Text(
-                        text = "数据只保存在本机，不申请网络权限。",
+                        text = "数据只保存在本机，不申请网络权限；数据库与自动快照已加密。",
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
-
-            Text(
-                text = "字号、应用锁、回收站等设置将在后续里程碑接入。",
-                fontSize = 12.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
     }
 }

@@ -6,7 +6,7 @@
 
 仓库：<https://github.com/wdyjw/renqing-shigu-bu>
 
-> **当前状态：M9 完成（发布准备）**。v0.1.0 功能闭环，CI、无 `INTERNET` 断言、Apache-2.0 许可证与 release 签名配置已就绪；签名密钥与正式发布由维护者执行。
+> **当前状态：v1.0.0 发布准备**。功能闭环，本地数据库与自动快照已加密，CI、无 `INTERNET` 断言、Apache-2.0 许可证与 release 签名配置已就绪；正式发布由维护者执行。
 
 ## 开发进度
 
@@ -19,6 +19,7 @@
 - [x] M7 JSON 备份 / 恢复（覆盖 / 合并）/ 导入前快照 / 每日自动快照 / CSV 导出
 - [x] M8 三档字号 / 应用锁（指纹 / PIN）/ 回收站（30 天恢复）
 - [x] M9 无障碍语义 / CI 无 `INTERNET` 断言 / LICENSE / release 签名配置
+- [x] M10 本地存储加密（SQLCipher + Keystore）/ v1.0.0 release 签名包
 
 ## 界面截图
 
@@ -70,7 +71,7 @@
 
 ## 技术栈
 
-Kotlin + Jetpack Compose · Android 8.0+ · Room · kotlinx.serialization · WorkManager · 纯本地 · **不申请 `INTERNET` 权限**
+Kotlin + Jetpack Compose · Android 8.0+ · Room + SQLCipher · kotlinx.serialization · WorkManager · 纯本地 · **不申请 `INTERNET` 权限**
 
 本应用无法联网。Manifest 中与系统能力相关的权限：
 
@@ -90,8 +91,8 @@ Kotlin + Jetpack Compose · Android 8.0+ · Room · kotlinx.serialization · Wor
 - 🔤 **拼音搜索**：姓名、别名、全拼与首字母（如 `zhangwei`、`zw`），并带出该人的往来记录
 - 📊 **统计汇总**：年度收 / 送 / 净额、12 个月趋势、按类型分布，附表格视图
 - 🔔 **事件提醒**：可设多个提醒点（当天 / 提前 N 天 + 自定义时刻）；精确闹钟可用时准点提醒，不可用时自动降级；点通知直达事件；首页「近 7 天事项」始终兜底
-- 🔒 **隐私优先**：数据只存本机，不申请 `INTERNET` 权限
-- 📤 **完整备份**：JSON 全量备份；导入预览、校验和、覆盖 / 合并、导入前自动快照；每日私有快照保留 7 份；CSV 导出带 UTF-8 BOM
+- 🔒 **隐私优先**：数据只存本机，不申请 `INTERNET` 权限；Room 数据库由 SQLCipher 整库加密，每日自动快照同样加密；随机主密钥由 Android Keystore 保护，只保存在本机，不随代码或备份分发
+- 📤 **完整备份**：JSON 全量备份；导入预览、校验和、覆盖 / 合并、导入前自动快照；每日私有快照保留 7 份；CSV 导出带 UTF-8 BOM。用户主动导出的 JSON / CSV 为明文，便于跨设备恢复与 Excel 查看，请自行保管
 - 👵 **适老化**：标准 / 大 / 特大三档字号（叠加系统字号，上限 1.6 倍），48dp 以上触控区域，少层级
 - 🔐 **应用锁**：支持指纹 / 面容，忘记或设备不支持时可设 6 位 PIN；冷启动或离开超过 5 分钟自动上锁
 - 🗑️ **回收站**：删除的事件与往来记录保留 30 天，可恢复；超期自动清理
@@ -173,10 +174,10 @@ CI 配置见 [.github/workflows/ci.yml](.github/workflows/ci.yml)：构建、单
 
 | 版本 | 内容 |
 | --- | --- |
-| v1.0 | 事件、人员、快速录入、还礼参考、年度统计、提醒、备份、适老化、应用锁、回收站 |
-| v1.1 | 搜索增强、导出增强、自动快照加密、关系/类型管理 |
+| v1.0 | 事件、人员、快速录入、还礼参考、年度统计、提醒、备份、适老化、应用锁、回收站、本地数据库与快照加密 |
+| v1.1 | 搜索增强、导出增强、关系/类型管理 |
 | v2 | iOS（评估，需重写 UI 层）、云备份（评估）、语音输入（评估）、OCR |
 
 ## 许可证
 
-[Apache-2.0](LICENSE)。版权与归属见 [NOTICE](NOTICE)。
+[Apache-2.0](LICENSE)。版权与归属见 [NOTICE](NOTICE)；第三方组件许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。

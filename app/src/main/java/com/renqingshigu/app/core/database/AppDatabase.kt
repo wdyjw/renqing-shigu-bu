@@ -24,6 +24,9 @@ import com.renqingshigu.app.core.database.entity.PersonEntity
 import com.renqingshigu.app.core.database.entity.PersonRelationEntity
 import com.renqingshigu.app.core.database.entity.RelationTagEntity
 import com.renqingshigu.app.core.database.entity.SettingEntity
+import com.renqingshigu.app.core.security.LocalCrypto
+import com.renqingshigu.app.core.security.SqlCipherNative
+import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 
 @Database(
     entities = [
@@ -55,15 +58,21 @@ abstract class AppDatabase : RoomDatabase() {
     companion object {
         private const val DB_NAME = "renqing.db"
 
-        fun build(context: Context): AppDatabase =
-            Room.databaseBuilder(
+        fun build(context: Context): AppDatabase {
+            SqlCipherNative.ensureLoaded()
+            val passphrase = LocalCrypto.databasePassphrase(context)
+
+            return Room.databaseBuilder(
                 context.applicationContext,
                 AppDatabase::class.java,
                 DB_NAME
             )
+                // 整库加密：数据库、WAL、SHM 都由 SQLCipher 处理，落盘无明文。
+                .openHelperFactory(SupportOpenHelperFactory(passphrase))
                 .addCallback(seedCallback())
                 .addMigrations(*MIGRATIONS)
                 .build()
+        }
 
         /** 测试用：内存数据库，同样带默认标签 / 类型。 */
         fun buildInMemory(context: Context): AppDatabase =

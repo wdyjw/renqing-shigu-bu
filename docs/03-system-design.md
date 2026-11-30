@@ -18,7 +18,7 @@
 | 语言 | Kotlin 2.x | 官方首选；协程、空安全；开源社区熟悉 |
 | UI | Jetpack Compose + Material 3 | 声明式、易做动态字号与主题；减少 XML 负担 |
 | 架构 | MVVM + Repository + 单向数据流 | 结构清晰、可测试、便于二次开发 |
-| 本地数据库 | Room（SQLite，WAL） | 编译期校验 SQL、迁移工具完善、Flow 支持 |
+| 本地数据库 | Room + SQLCipher（SQLite，WAL） | 编译期校验 SQL、迁移工具完善、Flow 支持；整库加密 |
 | 异步 | Coroutines + Flow | 与 Room / Compose 天然契合 |
 | 导航 | Navigation Compose | 单 Activity；支持 deep link（通知跳转） |
 | 偏好设置 | DataStore（Preferences） | 替代 SharedPreferences，异步安全 |
@@ -445,12 +445,16 @@ if (canExact) {
 - Manifest 不声明 `INTERNET`；CI 增加检查：合并后的 Manifest 若出现 `INTERNET` 则构建失败。
 - 无第三方统计/广告/崩溃上报 SDK。
 - 分享文件使用 `FileProvider`，仅授予临时读权限。
-- 隐私说明：数据仅存本机；卸载即删除；备份文件由用户自行保管。
+- 隐私说明：数据仅存本机；卸载即删除；用户主动导出的备份文件由用户自行保管。
 
-### 5.9 数据加密（P2 预留）
+### 5.9 数据加密（v1.0 已实现）
 
-- 如启用 SQLCipher：密钥存 Android Keystore，首次启动生成；提供"关闭加密"的迁移路径。
-- 备份加密（P1）：AES-GCM，密钥由用户密码 PBKDF2 派生，文件头记录参数。
+- Room 数据库使用 SQLCipher 整库加密，WAL / SHM 同样加密；数据库文件头不是 `SQLite format 3`。
+- 首次使用时生成 32 字节随机主密钥；主密钥由 Android Keystore 中不可导出的 AES-256-GCM 密钥包裹，SharedPreferences 只保存包裹后的密文。
+- 数据库口令与快照文件密钥由主密钥经 HKDF-SHA256 派生，按用途隔离。
+- 每日自动快照、导入前快照使用 AES-256-GCM 加密，文件头为 `RQSG-ENC-1`；旧版明文快照仍可读取。
+- Keystore 密钥不绑定用户认证，保证锁屏时提醒与每日快照仍能访问数据库；因此不承诺对抗已 root 且能注入应用进程的攻击者。
+- 用户主动导出的 JSON / CSV 保持明文，便于跨设备恢复与 Excel 查看；这是有意的取舍，文档与界面需明确提示。
 
 ---
 

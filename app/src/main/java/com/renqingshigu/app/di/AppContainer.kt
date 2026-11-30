@@ -18,6 +18,8 @@ import com.renqingshigu.app.security.AppLockManager
  */
 class AppContainer(appContext: Context) {
 
+    private val appContext = appContext.applicationContext
+
     private val database: AppDatabase by lazy { AppDatabase.build(appContext) }
 
     val appSettings: AppSettings by lazy { AppSettings(appContext) }
@@ -46,10 +48,14 @@ class AppContainer(appContext: Context) {
         BackupService(
             database = database,
             storage = backupStorage,
-            appVersion = "0.1.0",
+            appVersion = appVersionName(),
             reminderService = reminderService
         )
     }
+
+    private fun appVersionName(): String = runCatching {
+        appContext.packageManager.getPackageInfo(appContext.packageName, 0).versionName
+    }.getOrNull().orEmpty().ifBlank { "1.0.0" }
 
     val csvExporter: CsvExporter by lazy {
         CsvExporter(database.backupDao())
