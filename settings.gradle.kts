@@ -1,6 +1,16 @@
 import org.gradle.api.initialization.resolve.RepositoriesMode
 
 pluginManagement {
+    resolutionStrategy {
+        eachPlugin {
+            // 部分镜像缺少 KSP 的 plugin marker；直接指向实现构件，避免 CI 只在这里失败。
+            if (requested.id.id == "com.google.devtools.ksp") {
+                useModule(
+                    "com.google.devtools.ksp:symbol-processing-gradle-plugin:${requested.version}"
+                )
+            }
+        }
+    }
     repositories {
         // 国内加速镜像；官方源作为兜底。
         maven { url = uri("https://maven.aliyun.com/repository/gradle-plugin") }
