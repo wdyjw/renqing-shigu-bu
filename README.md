@@ -6,20 +6,20 @@
 
 仓库：<https://github.com/wdyjw/renqing-shigu-bu>
 
-> **当前状态：v1.0.0 发布准备**。功能闭环，本地数据库与自动快照已加密，CI、无 `INTERNET` 断言、Apache-2.0 许可证与 release 签名配置已就绪；正式发布由维护者执行。
+> **当前状态：v1.0.1 发布准备**。功能闭环，本地数据库与自动快照已加密，CI、无 `INTERNET` 断言、Apache-2.0 许可证与 release 签名配置已就绪；正式发布由维护者执行。
 
 ## 开发进度
 
 - [x] M1 工程骨架
 - [x] M2 Room 数据层（9 张表 + 集成测试）
-- [x] M3 事件 / 人员界面与示例数据
+- [x] M3 事件 / 人员界面
 - [x] M4 快速录入（姓名联想、金额键盘、保存并继续、撤销、重复提醒）
 - [x] M5 首页真实数据 / 拼音搜索 / 年度统计 / 应用内近 7 天事项
 - [x] M6 事件提醒（多提醒点、系统通知、通知跳转、权限引导、应用内兜底）
 - [x] M7 JSON 备份 / 恢复（覆盖 / 合并）/ 导入前快照 / 每日自动快照 / CSV 导出
 - [x] M8 三档字号 / 应用锁（指纹 / PIN）/ 回收站（30 天恢复）
 - [x] M9 无障碍语义 / CI 无 `INTERNET` 断言 / LICENSE / release 签名配置
-- [x] M10 本地存储加密（SQLCipher + Keystore）/ v1.0.0 release 签名包
+- [x] M10 本地存储加密（SQLCipher + Keystore）/ v1.0.1 release 签名包
 
 ## 界面截图
 
@@ -135,7 +135,7 @@ python3 scripts/check_no_internet.py \
   app/build/intermediates/merged_manifest/debug/processDebugMainManifest/AndroidManifest.xml
 ```
 
-> `connectedDebugAndroidTest` 会重装并清空应用数据；测完可在设置页重新「加载示例数据」。
+> `connectedDebugAndroidTest` 会重装并清空应用数据；请改用导出的 JSON 备份恢复测试数据。
 >
 > 国内网络已在 `settings.gradle.kts` 配置阿里云 Maven 镜像，Wrapper 使用腾讯 Gradle 镜像；如需官方源可自行替换。
 

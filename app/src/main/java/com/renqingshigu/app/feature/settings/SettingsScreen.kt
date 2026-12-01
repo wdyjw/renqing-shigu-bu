@@ -1,6 +1,5 @@
 package com.renqingshigu.app.feature.settings
 
-import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,27 +13,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.renqingshigu.app.BuildConfig
-import com.renqingshigu.app.core.data.SampleData
 import com.renqingshigu.app.ui.components.ScreenHeader
-import com.renqingshigu.app.ui.rememberLedgerRepository
-import kotlinx.coroutines.launch
 
 @Composable
 fun SettingsScreen(
@@ -43,11 +32,6 @@ fun SettingsScreen(
     onOpenTrash: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val repository = rememberLedgerRepository()
-    val scope = rememberCoroutineScope()
-    val context = LocalContext.current
-    var busy by remember { mutableStateOf(false) }
-
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -141,43 +125,6 @@ fun SettingsScreen(
                         fontSize = 20.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                }
-            }
-
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-            ) {
-                Column(Modifier.padding(16.dp)) {
-                    Text("示例数据", style = MaterialTheme.typography.titleMedium)
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        text = "加载一组演示用的人员、事件与往来记录，便于验收界面。已有事件时不会重复加载。",
-                        fontSize = 13.sp,
-                        lineHeight = 20.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    Button(
-                        onClick = {
-                            busy = true
-                            scope.launch {
-                                val loaded = SampleData.load(repository)
-                                busy = false
-                                Toast.makeText(
-                                    context,
-                                    if (loaded) "示例数据已加载" else "已有数据，未重复加载",
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                            }
-                        },
-                        enabled = !busy,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(if (busy) "加载中…" else "加载示例数据")
-                    }
                 }
             }
 

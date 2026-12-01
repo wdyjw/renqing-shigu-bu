@@ -57,7 +57,7 @@ export RELEASE_KEY_PASSWORD='...'
 
 ## 5. 发布
 
-- [ ] Git 标签 `v1.0.0`
+- [ ] Git 标签 `v1.0.1`
 - [ ] GitHub Release 附 APK、校验和、CHANGELOG
 - [ ] 开源仓库确认不含 `local.properties`、签名文件、真实账本或备份
 - [ ] 应用商店（如发布）准备隐私说明：数据仅存本机、无网络、权限用途

@@ -16,7 +16,7 @@ import java.time.Instant
 class BackupService(
     private val database: AppDatabase,
     private val storage: BackupStorage,
-    private val appVersion: String = "1.0.0",
+    private val appVersion: String = "1.0.1",
     private val reminderService: ReminderService? = null
 ) {
 

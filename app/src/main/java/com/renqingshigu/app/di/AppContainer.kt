@@ -55,7 +55,7 @@ class AppContainer(appContext: Context) {
 
     private fun appVersionName(): String = runCatching {
         appContext.packageManager.getPackageInfo(appContext.packageName, 0).versionName
-    }.getOrNull().orEmpty().ifBlank { "1.0.0" }
+    }.getOrNull().orEmpty().ifBlank { "1.0.1" }
 
     val csvExporter: CsvExporter by lazy {
         CsvExporter(database.backupDao())
