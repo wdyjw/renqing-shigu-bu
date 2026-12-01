@@ -77,6 +77,15 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x ./gradlew
 
+      - name: Free disk space for emulator
+        run: |
+          # 运行器预装的 .NET / GHC / NDK 对本项目无用，模拟器 userdata 需要数 GB 空间。
+          sudo rm -rf /usr/share/dotnet /opt/ghc \
+            /usr/local/lib/android/sdk/ndk \
+            /usr/local/lib/android/sdk/cmake \
+            /usr/local/lib/android/sdk/system-images/android-33 || true
+          df -h /
+
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
