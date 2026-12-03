@@ -1,25 +1,34 @@
 # 人情世故簿 (Renqing Shigu Bu)
 
 [![CI](https://github.com/wdyjw/renqing-shigu-bu/actions/workflows/ci.yml/badge.svg)](https://github.com/wdyjw/renqing-shigu-bu/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/wdyjw/renqing-shigu-bu?include_prereleases&label=release)](https://github.com/wdyjw/renqing-shigu-bu/releases)
+[![License](https://img.shields.io/github/license/wdyjw/renqing-shigu-bu)](LICENSE)
 
 一款**纯本地、离线优先**的 Android 人情往来账本：记录酒席上的「收礼」与「送礼」，按「人 × 事件」双维度管理，随时查到"这家上次送了多少"。
 
 仓库：<https://github.com/wdyjw/renqing-shigu-bu>
 
-> **当前状态：v1.0.1 发布准备**。功能闭环，本地数据库与自动快照已加密，CI、无 `INTERNET` 断言、Apache-2.0 许可证与 release 签名配置已就绪；正式发布由维护者执行。
+> **当前状态：v1.0.1 已发布**。Android 8.0+，数据全本地，数据库与自动快照加密，不申请 `INTERNET` 权限。安装包见 [Releases](https://github.com/wdyjw/renqing-shigu-bu/releases)。
 
-## 开发进度
+## 下载安装
 
-- [x] M1 工程骨架
-- [x] M2 Room 数据层（9 张表 + 集成测试）
-- [x] M3 事件 / 人员界面
-- [x] M4 快速录入（姓名联想、金额键盘、保存并继续、撤销、重复提醒）
-- [x] M5 首页真实数据 / 拼音搜索 / 年度统计 / 应用内近 7 天事项
-- [x] M6 事件提醒（多提醒点、系统通知、通知跳转、权限引导、应用内兜底）
-- [x] M7 JSON 备份 / 恢复（覆盖 / 合并）/ 导入前快照 / 每日自动快照 / CSV 导出
-- [x] M8 三档字号 / 应用锁（指纹 / PIN）/ 回收站（30 天恢复）
-- [x] M9 无障碍语义 / CI 无 `INTERNET` 断言 / LICENSE / release 签名配置
-- [x] M10 本地存储加密（SQLCipher + Keystore）/ v1.0.1 release 签名包
+从 [Releases](https://github.com/wdyjw/renqing-shigu-bu/releases) 下载最新 APK：
+
+- `renqing-shigu-bu-1.0.1-release.apk`
+- SHA-256：`fd644a6c81aa04b23245e067aa0ad750aa1df8eb5e71b80c58f682a6226d8076`
+- 支持 Android 8.0+（minSdk 26）；首次安装需允许「安装未知应用」
+- 如果之前装过 debug 包，请先卸载再装（签名不同，不能覆盖）
+
+## 里程碑
+
+M1–M10 已全部完成：
+
+- 工程骨架、Room 数据层、事件 / 人员双维度账本
+- 快速录入、拼音搜索、年度统计与还礼参考
+- 事件提醒、JSON 备份 / 恢复、CSV 导出
+- 适老化字号、应用锁、回收站
+- 无障碍语义、无 `INTERNET` 断言、CI
+- SQLCipher 本地数据库加密与 Keystore 密钥保护
 
 ## 界面截图
 
@@ -97,6 +106,14 @@ Kotlin + Jetpack Compose · Android 8.0+ · Room + SQLCipher · kotlinx.serializ
 - 🔐 **应用锁**：支持指纹 / 面容，忘记或设备不支持时可设 6 位 PIN；冷启动或离开超过 5 分钟自动上锁
 - 🗑️ **回收站**：删除的事件与往来记录保留 30 天，可恢复；超期自动清理
 
+## 卸载与数据清理
+
+- 应用只写私有目录：Room 数据库、自动快照、SharedPreferences。
+- 卸载应用或在系统设置中清除数据，会删除数据库、快照、应用锁与 Keystore 密钥。
+- 应用不写 `/sdcard`、不使用 `MediaStore`，不会在共享存储里留下缓存或临时文件。
+- 用户主动导出的 JSON / CSV 位于系统文件选择器指定的位置（如下载、网盘），卸载不会删除，需要自行保管或手动清理。
+- `allowBackup=false`，不会进入系统云备份或换机迁移。
+
 ## 开发与构建
 
 ### 环境
@@ -115,7 +132,9 @@ APK 输出：`app/build/outputs/apk/debug/app-debug.apk`
 
 发布版（签名 APK）将附在 GitHub Releases；仓库本身不提交二进制包。
 
-### 安装到手机
+### 安装调试包
+
+正式安装包请从 [Releases](https://github.com/wdyjw/renqing-shigu-bu/releases) 下载。开发调试可安装 debug 包：
 
 ```bash
 adb install -r app/build/outputs/apk/debug/app-debug.apk
@@ -174,7 +193,7 @@ CI 配置见 [.github/workflows/ci.yml](.github/workflows/ci.yml)：构建、单
 
 | 版本 | 内容 |
 | --- | --- |
-| v1.0 | 事件、人员、快速录入、还礼参考、年度统计、提醒、备份、适老化、应用锁、回收站、本地数据库与快照加密 |
+| v1.0.1 | 当前版本：事件、人员、快速录入、还礼参考、年度统计、提醒、备份、适老化、应用锁、回收站、本地数据库与快照加密 |
 | v1.1 | 搜索增强、导出增强、关系/类型管理 |
 | v2 | iOS（评估，需重写 UI 层）、云备份（评估）、语音输入（评估）、OCR |
 
